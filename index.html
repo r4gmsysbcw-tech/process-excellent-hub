@@ -185,6 +185,62 @@
                 display: none;
             }
         }
+    #demo-login {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(420px, calc(100% - 32px));
+    height: fit-content;
+    max-height: calc(100% - 32px);
+    background: #fff;
+    color: #172638;
+    box-shadow: 0 24px 70px #0006;
+}
+
+#demo-login::backdrop {
+    background: rgba(16, 24, 39, 0.40);
+    backdrop-filter: blur(5px);
+}
+
+#demo-login h2 {
+    margin: 4px 0 24px;
+    font-size: clamp(22px, 5vw, 28px);
+    text-align: center;
+}
+
+#demo-login label {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 14px;
+    font-weight: 600;
+}
+
+#demo-login input,
+#demo-login button {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #b9c8d8;
+    border-radius: 8px;
+    font: inherit;
+}
+
+#demo-login button {
+    border: 0;
+    background: #234b70;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#demo-login-error {
+    margin-bottom: 10px;
+    color: #b42318;
+}
+
+#demo-login-error:empty {
+    display: none;
+}
     </style>
 </head>
 
@@ -388,6 +444,54 @@
         Cement Process Management & Continuous Improvement
 
     </footer>
+<dialog id="demo-login" aria-labelledby="demo-login-title"
+        style="border: 0; border-radius: 12px; padding: 24px;">
+    <form id="demo-login-form" method="dialog">
+        <h2 id="demo-login-title">Process Excellent Hub</h2>
+        <p><label>Kullanıcı adı <input name="username" required autofocus></label></p>
+        <p><label>Şifre <input name="password" type="password" required></label></p>
+        <p id="demo-login-error" role="alert"></p>
+        <button type="submit">Giriş Yap</button>
+    </form>
+</dialog>
 
+<script>
+(() => {
+    const dialog = document.getElementById("demo-login");
+    const form = document.getElementById("demo-login-form");
+    const error = document.getElementById("demo-login-error");
+    const sessionKey = "process-hub-demo-login";
+    dialog.addEventListener("cancel", event => event.preventDefault());
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        const fields = new FormData(form);
+
+        if (fields.get("username") !== "caglarg" || fields.get("password") !== "Caglarg23") {            error.textContent = "Kullanıcı adı veya şifre yanlış.";
+            return;
+        }
+
+        try {
+            sessionStorage.setItem(sessionKey, "yes");
+        } catch {
+            // Tarayıcı oturum kaydını engellese de giriş yapılabilir.
+        }
+
+        form.reset();
+        dialog.close();
+    });
+
+    let signedIn = false;
+    try {
+        signedIn = sessionStorage.getItem(sessionKey) === "yes";
+    } catch {
+        // Oturum kaydı okunamazsa giriş ekranını göster.
+    }
+
+    if (!signedIn) {
+        dialog.showModal();
+    }
+})();
+</script>
 </body>
 </html>
