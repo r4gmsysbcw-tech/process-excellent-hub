@@ -233,6 +233,110 @@
                 padding: 15px;
             }
         }
+
+        .audit-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .audit-toolbar h2 { margin-bottom: 6px; }
+        .audit-file { max-width: 100%; color: #244563; font: inherit; }
+        .audit-file::file-selector-button {
+            margin-right: 8px;
+            padding: 7px 10px;
+            border: 1px solid #b6c9dc;
+            border-radius: 5px;
+            background: #edf4fa;
+            color: #244563;
+            cursor: pointer;
+        }
+
+        .audit-source { margin: 0; color: #526579; font-size: 12px; overflow-wrap: anywhere; }
+        .audit-source[data-error="true"] { color: #922e2a; }
+        .audit-empty {
+            margin: 0;
+            padding: 22px 16px;
+            border: 1px dashed #c8d5e2;
+            border-radius: 7px;
+            background: #f8fafc;
+            color: #526579;
+        }
+
+        .audit-split {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+            align-items: start;
+            gap: 18px;
+        }
+
+        .audit-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+        .audit-table th, .audit-table td { padding: 7px 9px; border-bottom: 1px solid #e0e7ef; }
+        .audit-table thead th { color: #526579; }
+        .audit-table tbody th { background: #eff4f9; color: #244563; }
+        .audit-table td:first-child { padding: 0; }
+        .audit-table .audit-value { text-align: right; font-variant-numeric: tabular-nums; }
+        .audit-table small { display: block; color: #526579; }
+        .audit-param {
+            min-height: 44px;
+            width: 100%;
+            padding: 6px 9px;
+            border: 0;
+            background: transparent;
+            color: #24364b;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+        .audit-param:focus-visible { outline: 2px solid #32638e; outline-offset: -2px; }
+        .audit-table tr:has(.audit-param[aria-pressed="true"]) { background: #e8f1f9; }
+        .audit-param[aria-pressed="true"] { box-shadow: inset 3px 0 #32638e; font-weight: bold; }
+        .audit-badge { display: inline-block; border-radius: 4px; padding: 2px 5px; font-size: 12px; }
+        .audit-badge[data-tone="alert"] { color: #912f2b; background: #fbece9; }
+        .audit-badge[data-tone="limit"] { color: #765005; background: #fff2d8; }
+        .audit-badge[data-tone="normal"] { color: #216349; background: #e7f4ed; }
+        .audit-detail { position: sticky; top: 14px; border: 1px solid #dbe5ef; border-radius: 7px; background: #f7fafc; padding: 15px; }
+        .audit-detail h3 { margin: 4px 0 8px; color: #244563; }
+        .audit-detail h4 { margin: 12px 0 4px; font-size: 13px; color: #244563; }
+        .audit-detail p { margin: 0 0 7px; line-height: 1.45; overflow-wrap: anywhere; }
+        .audit-detail .audit-reading { font-size: 23px; font-weight: bold; font-variant-numeric: tabular-nums; }
+        .audit-detail code { display: block; overflow-wrap: anywhere; }
+        .audit-detail dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; margin: 0; font-size: 13px; }
+        .audit-detail dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+        @media (max-width: 1040px) {
+            .audit-split { display: flex; flex-direction: column; }
+            .audit-split > * { width: 100%; }
+            .audit-detail { order: -1; position: static; }
+        }
+                @media (min-width: 769px) {
+            .sidebar {
+                position: sticky;
+                top: 0;
+                align-self: flex-start;
+                height: 100vh;
+                overflow-y: auto;
+            }
+                        .workspace:has(#pageTabs .tab-button) {
+                display: flex;
+                flex-direction: column;
+                height: 100vh;
+            }
+
+            .workspace:has(#pageTabs .tab-button) > .page-header,
+            .workspace:has(#pageTabs .tab-button) > .tabs {
+                flex-shrink: 0;
+            }
+
+            .workspace:has(#pageTabs .tab-button) > .content-card {
+                flex: 1;
+                min-height: 0;
+                overflow-y: auto;
+            }
+        }
     </style>
 </head>
 
@@ -303,6 +407,7 @@
         },
         {
             title: "Odit Parametreleri",
+            render: renderDF1AuditParameters,
             description: "Excel üzerinden alınan teknik parametreler, hesaplama sonuçları ve proses uyarıları burada görüntülenecektir."
         },
         {
@@ -424,6 +529,10 @@
     function renderDF1Content() {
 
         const tab = df1Tabs[activeTab];
+        if (tab.render) {
+            tab.render();
+            return;
+        }
 
         renderPlaceholder(
             tab.title,
@@ -459,6 +568,330 @@
                 : ''}
         `;
 
+    }
+
+
+    const df1AuditGroups = [
+        ["Enerji ve çekiş", [6, 7, 8]],
+        ["Yanma ve gaz akışı", [11, 12, 13, 14, 15, 16, 17, 18, 19]],
+        ["Isıl yük ve soğutma", [22, 23, 24, 25]],
+        ["Yakma havası ihtiyacı", [27, 28, 29]],
+        ["Hesap girdileri", [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]]
+    ];
+
+    const df1AuditUnits = { 25: "%", 29: "%", 34: "t/h", 39: "°C", 42: "%" };
+    const df1PercentFractions = new Set([7, 16, 24, 25, 29]);
+    const df1WarningThresholds = {
+        6: "<805 kantar besleme hatası · 805–<850 normal · 850–855 sınırda · >855 yüksek (kcal/kgck)",
+        7: "SHC ≤800 veya >875 risk · >800 ve <860 stabil · 860–875 sınırda (kcal/kgck)",
+        8: "<18 normal · ≥18 yüksek (kWh/tck)",
+        16: "SHC ≤800 kalibrasyon uyarısı · >800 ve <850 ideal · 850–875 sınırda · >875 yanma uyarısı (kcal/kgck)",
+        17: "<0,9 düşük · ≥0,9 normal (Nm³/kgck)",
+        18: ">0,2 fazla · ≤0,2 normal (Nm³/kgck)",
+        19: "<1,55 düşük · 1,55–1,65 normal · >1,65 yüksek (Nm³/kgck)",
+        23: "<1,60 düşük · 1,60–1,85 normal · >1,85 yüksek (Nm³/kgck)",
+        24: "<%50 düşük · %50–55 sınırda · >%55 normal",
+        25: "<%90 kapasitesinde · %90–95 sınırda · >%95 kapasite aşıldı"
+    };
+    const df1VerifiedWarnings = {
+        "6": "IF(E6<805, \"KANTAR BESLEME HATASI\", IF(E6<850, \"SHC NORMAL\", IF(E6>855, \"SHC YÜKSEK, LSF ve klinkerizasyon KONTROL\", \"ISI SARFI SINIRDA\")))",
+        "7": "IF(E6<=800, \"KEMER OLUŞMA RİSKİ\", IF(E6<860, \"KEMER STABİL\", IF(E6>875, \"KEMER OLUŞMA RİSKİ\", \"KEMER OLUŞMA RİSKİ SINIRDA\")))",
+        "8": "IF(E8<18,\"ID FAN NORMAL TÜKETİM\",\"ID FAN YÜKSEK TÜKETİM\")",
+        "16": "IF(E6<=800, \"YANMA KÖTÜ KALİBRASYON YAP\", IF(E6<850, \"YANMA İDEAL\", IF(E6>875, \"YANMA PROSESİ KÖTÜ YAKIT KES\", \"YANMA ŞARTLARI SINIRDA\")))",
+        "17": "IF(E17<0.9,\"DÜŞÜK SEKONDER HAVA\",\"SEKONDER HAVA NORMAL\")",
+        "18": "IF(E18>0.2,\"KAÇAK HAVA FAZLA\",\"KAÇAK HAVA NORMAL\")",
+        "19": "IF(E19<1.55, \"DÜŞÜK ID FAN\", IF(E19>1.65, \"YÜKSEK ID FAN\", \"ID FAN NORMAL\"))",
+        "23": "IF(E23<1.6, \"SOĞUTMA HAVASINI ARTTIR\", IF(E23>1.85, \"YÜKSEK SOĞUTMA HAVASI\", \"SOĞUTMA HAVASI NORMAL\"))",
+        "24": "IF(E24<0.5, \"SOĞUTMA VERİMİ DÜŞÜK\", IF(E24>0.55, \"SOĞUTMA VERİMİ NORMAL\", \"SOĞUTMA VERİMİ SINIRDA\"))",
+        "25": "IF(E25<0.9, \"ALEV BORUSU KAPASİTESİNDE\", IF(E25>0.95, \"ALEV BORUSU KAPASİTE AŞILDI\", \"BURNER KAPASİTE SINIRDA\"))"
+    };
+    const df1AuditState = { sheet: null, filename: "", selected: 6, request: 0, busy: false, error: "" };
+    let df1ExcelReader;
+    async function accessDF1StoredFile(file, request) {
+        const db = await new Promise((resolve, reject) => {
+            const opening = indexedDB.open("process-excellent-hub-audits", 1);
+
+            opening.onupgradeneeded = () => {
+                opening.result.createObjectStore("workbooks");
+            };
+            opening.onsuccess = () => resolve(opening.result);
+            opening.onerror = () => reject(opening.error);
+        });
+
+        try {
+            if (file && request !== df1AuditState.request) return;
+
+            return await new Promise((resolve, reject) => {
+                const transaction = db.transaction(
+                    "workbooks",
+                    file ? "readwrite" : "readonly"
+                );
+                const store = transaction.objectStore("workbooks");
+                const operation = file ? store.put(file, "df1") : store.get("df1");
+
+                transaction.oncomplete = () => resolve(operation.result);
+                transaction.onabort = () => reject(transaction.error);
+            });
+        } finally {
+            db.close();
+        }
+    }
+    function readDF1ExcelLibrary() {
+        if (window.XLSX) return Promise.resolve(window.XLSX);
+        if (!df1ExcelReader) {
+            df1ExcelReader = new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+                script.onload = () => {
+                    if (window.XLSX) resolve(window.XLSX);
+                    else reject(new Error("Excel okuyucusu başlatılamadı."));
+                };
+                script.onerror = () => {
+                    script.remove();
+                    reject(new Error("Excel okuyucusu yüklenemedi. Bağlantıyı kontrol edip tekrar deneyin."));
+                };
+                document.head.append(script);
+            }).catch(error => {
+                df1ExcelReader = null;
+                throw error;
+            });
+        }
+        return df1ExcelReader;
+    }
+
+    async function loadDF1Audit(file) {
+        if (!file) return;
+        const request = ++df1AuditState.request;
+        df1AuditState.busy = true;
+        df1AuditState.error = "";
+        renderDF1AuditIfOpen();
+
+        try {
+            const [reader, buffer] = await Promise.all([readDF1ExcelLibrary(), file.arrayBuffer()]);
+            const workbook = reader.read(buffer, { type: "array", cellFormula: true, cellText: false });
+            const sheet = workbook.Sheets["Kiln 1 flow"];
+            if (!sheet || sheet.C6?.v !== "SHC" || sheet.C8?.v !== "ID fan SEC") {
+                throw new Error("Bu dosyada beklenen DF1 Kiln 1 flow tablosu bulunamadı.");
+            }
+            if (request !== df1AuditState.request) return;
+            Object.assign(df1AuditState, { sheet, filename: file.name, selected: 6 });
+                        try {
+                await accessDF1StoredFile(file, request);
+            } catch {
+                if (request === df1AuditState.request) {
+                    df1AuditState.error =
+                        "Dosya açıldı, ancak tarayıcı dosyayı sonraki ziyaret için saklayamadı.";
+                }
+            }
+        } catch (error) {
+            if (request === df1AuditState.request) {
+                df1AuditState.error = error instanceof Error ? error.message : "Excel dosyası okunamadı.";
+            }
+        } finally {
+            if (request === df1AuditState.request) {
+                df1AuditState.busy = false;
+                renderDF1AuditIfOpen();
+            }
+        }
+    }
+
+    function renderDF1AuditIfOpen() {
+        if (activeUnit === 1 && df1Tabs[activeTab]?.render === renderDF1AuditParameters) {
+            renderDF1AuditParameters();
+        }
+    }
+
+    function df1AuditText(cell) {
+        return cell && cell.t !== "e" && cell.v != null ? String(cell.v).trim() : "";
+    }
+
+    function df1AuditValue(cell, row) {
+        if (cell?.t === "e") return "Excel hatası";
+        if (cell?.v == null || cell.v === "") return "—";
+        if (typeof cell.v !== "number") return String(cell.v);
+        const value = df1PercentFractions.has(row) ? cell.v * 100 : cell.v;
+        const unit = df1AuditUnits[row] || df1AuditText(df1AuditState.sheet["F" + row]);
+        const maximumFractionDigits = unit.startsWith("Nm3/kg") ? 3 : 2;
+        return new Intl.NumberFormat("tr-TR", { maximumFractionDigits }).format(value);
+    }
+
+    function df1AuditRow(row) {
+        const sheet = df1AuditState.sheet;
+        const unit = df1AuditUnits[row] || df1AuditText(sheet["F" + row]);
+        const rawUnit = unit.replace("Nm3", "Nm³").replace("MW/m2", "MW/m²");
+        const label = df1AuditText(sheet["C" + row]) || df1AuditText(sheet["D" + row]) || "E" + row;
+        const source = df1AuditText(sheet["C" + row]) ? df1AuditText(sheet["D" + row]) : "";
+        const warning = df1AuditText(sheet["H" + row]);
+        const tone = !warning ? "" :
+            /SINIRDA/.test(warning) ? "limit" :
+            /NORMAL|STABİL|İDEAL|KAPASİTESİNDE/.test(warning) ? "normal" : "alert";
+        return { label, source, warning, tone, unit: rawUnit, cell: sheet["E" + row] };
+    }
+
+    function auditElement(tag, content, className) {
+        const element = document.createElement(tag);
+        if (content != null) element.textContent = content;
+        if (className) element.className = className;
+        return element;
+    }
+
+    function renderDF1AuditDetail(detail, row) {
+        const result = df1AuditRow(row);
+        const warningCell = df1AuditState.sheet["H" + row];
+        const valueAddress = "E" + row;
+        const warningAddress = "H" + row;
+        const value = df1AuditValue(result.cell, row);
+        detail.replaceChildren(
+            auditElement("p", "Excel · Kiln 1 flow · " + valueAddress + (result.warning ? " / " + warningAddress : ""), "audit-source"),
+            auditElement("h3", result.label),
+            auditElement("p", value + (result.unit && result.cell?.t !== "e" && value !== "—" ? " " + result.unit : ""), "audit-reading")
+        );
+
+        if (result.source) detail.append(auditElement("p", result.source));
+        if (result.warning) {
+            detail.append(auditElement("h4", [7, 16].includes(row) ? "SHC kaynaklı proses uyarısı" : "Proses uyarısı"),
+                auditElement("p", result.warning));
+            if (warningCell?.f === df1VerifiedWarnings[row]) {
+                detail.append(auditElement("p", df1WarningThresholds[row], "audit-source"));
+            } else if (warningCell?.f) {
+                detail.append(auditElement("code", "=" + warningCell.f));
+            }
+        }
+
+        const formula = result.cell?.f;
+        if (!formula) return;
+        detail.append(auditElement("h4", "Excel hesabı"), auditElement("code", "=" + formula));
+        if (/!/.test(formula)) {
+            detail.append(auditElement("p", "Formül başka bir sayfaya başvuruyor. Excel’de kaydedilen sonuç gösteriliyor.", "audit-source"));
+            return;
+        }
+
+        const inputs = [...new Set(formula.match(/\bE\$?\d+\b/g) || [])]
+            .map(address => Number(address.replace(/\D/g, "")))
+            .filter(inputRow => inputRow !== row && df1AuditState.sheet["E" + inputRow]);
+        if (!inputs.length) return;
+
+        detail.append(auditElement("h4", "Hesap girdileri"));
+        const list = auditElement("dl");
+        inputs.forEach(inputRow => {
+            const input = df1AuditRow(inputRow);
+            const inputValue = df1AuditValue(input.cell, inputRow);
+            list.append(
+                auditElement("dt", (input.label || ("E" + inputRow)) + " · E" + inputRow),
+                auditElement("dd", inputValue + (input.unit && inputValue !== "—" ? " " + input.unit : ""))
+            );
+        });
+        detail.append(list);
+    }
+
+    function renderDF1AuditParameters() {
+                if (!df1AuditState.restoreStarted) {
+            df1AuditState.restoreStarted = true;
+            const request = df1AuditState.request;
+
+            accessDF1StoredFile()
+                .catch(() => null)
+                .then(file => {
+                    if (file && request === df1AuditState.request && !df1AuditState.sheet) {
+                        return loadDF1Audit(file);
+                    }
+                });
+        }
+        const content = document.getElementById("pageContent");
+        const toolbar = auditElement("div", null, "audit-toolbar");
+        const heading = auditElement("div");
+        const status = auditElement("p", null, "audit-source");
+        status.setAttribute("role", "status");
+        status.textContent = [
+            df1AuditState.busy ? "Excel okunuyor…" : df1AuditState.error,
+            df1AuditState.filename ? "Gösterilen dosya · " + df1AuditState.filename : ""
+        ].filter(Boolean).join(" ");
+        status.dataset.error = String(Boolean(df1AuditState.error));
+        heading.append(auditElement("h2", "Odit Parametreleri"), status);
+
+        const picker = auditElement("input", null, "audit-file");
+        picker.type = "file";
+        picker.accept = ".xlsx";
+        picker.setAttribute("aria-label", "DF1 odit Excel dosyası");
+        picker.addEventListener("change", () => loadDF1Audit(picker.files[0]));
+        toolbar.append(heading, picker);
+        content.replaceChildren(toolbar);
+
+        if (!df1AuditState.sheet) {
+            if (!df1AuditState.busy) {
+                content.append(auditElement("p", "Parametreleri görmek için DF1 odit Excel dosyasını seçin.", "audit-empty"));
+            }
+            return;
+        }
+
+        const split = auditElement("div", null, "audit-split");
+        const table = auditElement("table", null, "audit-table");
+        table.setAttribute("aria-label", "DF1 odit parametreleri");
+        const header = table.createTHead().insertRow();
+        ["Parametre", "Değer", "Durum"].forEach((label, index) => {
+            const cell = auditElement("th", label, index === 1 ? "audit-value" : "");
+            cell.scope = "col";
+            header.append(cell);
+        });
+
+        const detail = auditElement("section", null, "audit-detail");
+        detail.id = "df1AuditDetail";
+        detail.setAttribute("aria-label", "Seçilen parametrenin ayrıntıları");
+        detail.setAttribute("aria-live", "polite");
+        let selectedButton;
+
+        df1AuditGroups.forEach(([group, rows]) => {
+            const body = table.createTBody();
+            const groupTitle = auditElement("th", group);
+            groupTitle.scope = "rowgroup";
+            groupTitle.colSpan = 3;
+            body.insertRow().append(groupTitle);
+
+            rows.forEach(row => {
+                const item = df1AuditRow(row);
+                const tableRow = body.insertRow();
+                const button = auditElement("button", item.label, "audit-param");
+                button.type = "button";
+                button.setAttribute("aria-controls", detail.id);
+                const selected = row === df1AuditState.selected;
+                button.setAttribute("aria-pressed", String(selected));
+                if (selected) selectedButton = button;
+                button.addEventListener("click", () => {
+                    selectedButton?.setAttribute("aria-pressed", "false");
+                    button.setAttribute("aria-pressed", "true");
+                    selectedButton = button;
+                    df1AuditState.selected = row;
+                    renderDF1AuditDetail(detail, row);
+                    if (window.matchMedia("(max-width: 1040px)").matches) {
+                        detail.scrollIntoView({ block: "nearest" });
+                    }
+                });
+
+                tableRow.insertCell().append(button);
+                const valueCell = tableRow.insertCell();
+                valueCell.className = "audit-value";
+                const value = df1AuditValue(item.cell, row);
+                valueCell.textContent = value;
+                if (item.unit && item.cell?.t !== "e" && value !== "—") {
+                    valueCell.append(auditElement("small", item.unit));
+                }
+
+                const statusCell = tableRow.insertCell();
+                if (item.warning) {
+                    const statusLabel = [7, 16].includes(row) ? "SHC uyarısı" :
+                        { alert: "Uyarı", limit: "Sınırda", normal: "Normal" }[item.tone];
+                    const badge = auditElement("span", statusLabel, "audit-badge");
+                    badge.dataset.tone = item.tone;
+                    statusCell.append(badge);
+                } else {
+                    statusCell.textContent = "—";
+                }
+            });
+        });
+
+        split.append(table, detail);
+        content.append(split);
+        renderDF1AuditDetail(detail, df1AuditState.selected);
     }
 
     renderMenu();
