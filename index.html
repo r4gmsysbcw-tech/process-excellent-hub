@@ -144,7 +144,17 @@
             padding: 25px;
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
         }
+/* PROCESS AUDITS HOVER EFFECT */
 
+.process-audits-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+}
+
+.process-audits-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+}
 .kpi-title {
     font-size: 16px;
     font-weight: 700;
@@ -307,7 +317,7 @@
             </div>
 
 
-            <div class="kpi-card">
+            <div class="kpi-card process-audits-card" onclick="window.location.href='11_ProcessAudits/index.html'" style="cursor: pointer;">
                 <div class="kpi-title">
                     Process Audits
                 </div>
