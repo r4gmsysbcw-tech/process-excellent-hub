@@ -26,7 +26,7 @@
         /* SOL MENÜ */
 
         .sidebar {
-            width: 250px;
+            width: 270px;
             flex-shrink: 0;
             background: #172d44;
             color: white;
@@ -386,18 +386,18 @@
 <script>
 
     const auditUnits = [
-        "Audit schedule",
-        "DF1 Quick audits",
-        "DF2 Quick audits",
-        "FD1 Ball Audits",
-        "FD1 Gas Balance",
-        "FD2 Gas Balance",
-        "FD3 Gas Balance",
-        "KD1 Gas Balance",
-        "KD2 Gas Balance",
-        "KD2 Ball Audits",
-        "PSD Analysis",
-        "DF1 Burner audits"
+                "Audit schedule",
+        "Kiln#1 Quick Odit",
+        "Kiln#2 Quick Odit",
+        "FD1 Mill Ball Audits",
+        "FD1 Mill Gas Balance",
+        "FD2 Mill Gas Balance",
+        "FD3 Mill Gas Balance",
+        "KD1 Mill Gas Balance",
+        "KD2 Mill Gas Balance",
+        "KD2 Mill Ball Audits",
+        "PSD Analysis (RM Crusher& Ck)",
+        "DF1 Burner Performance Audits"
     ];
 
     const df1Tabs = [
@@ -572,10 +572,10 @@
 
 
     const df1AuditGroups = [
-        ["Enerji ve çekiş", [6, 7, 8]],
-        ["Yanma ve gaz akışı", [11, 12, 13, 14, 15, 16, 17, 18, 19]],
-        ["Isıl yük ve soğutma", [22, 23, 24, 25]],
-        ["Yakma havası ihtiyacı", [27, 28, 29]],
+        ["Enerji ve Kaçak Hava", [6, 7, 8]],
+        ["Yanma ve Gaz Akışları", [11, 12, 13, 14, 15, 16, 17, 18, 19]],
+        ["Isıl Yük ve Soğutucu Performansı", [22, 23, 24, 25]],
+        ["Yakma Havası İhtiyacı", [27, 28, 29]],
         ["Hesap girdileri", [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]]
     ];
 
@@ -584,7 +584,7 @@
     const df1WarningThresholds = {
         6: "<805 kantar besleme hatası · 805–<850 normal · 850–855 sınırda · >855 yüksek (kcal/kgck)",
         7: "SHC ≤800 veya >875 risk · >800 ve <860 stabil · 860–875 sınırda (kcal/kgck)",
-        8: "<18 normal · ≥18 yüksek (kWh/tck)",
+                8: "<16 normal · 16–<18 sınırda · ≥18 yüksek (kWh/tck)",
         16: "SHC ≤800 kalibrasyon uyarısı · >800 ve <850 ideal · 850–875 sınırda · >875 yanma uyarısı (kcal/kgck)",
         17: "<0,9 düşük · ≥0,9 normal (Nm³/kgck)",
         18: ">0,2 fazla · ≤0,2 normal (Nm³/kgck)",
@@ -596,7 +596,7 @@
     const df1VerifiedWarnings = {
         "6": "IF(E6<805, \"KANTAR BESLEME HATASI\", IF(E6<850, \"SHC NORMAL\", IF(E6>855, \"SHC YÜKSEK, LSF ve klinkerizasyon KONTROL\", \"ISI SARFI SINIRDA\")))",
         "7": "IF(E6<=800, \"KEMER OLUŞMA RİSKİ\", IF(E6<860, \"KEMER STABİL\", IF(E6>875, \"KEMER OLUŞMA RİSKİ\", \"KEMER OLUŞMA RİSKİ SINIRDA\")))",
-        "8": "IF(E8<18,\"ID FAN NORMAL TÜKETİM\",\"ID FAN YÜKSEK TÜKETİM\")",
+                "8": "IF(E8<16,\"ID FAN NORMAL TÜKETİM\",IF(E8<18,\"ID FAN TÜKETİMİ SINIRDA\",\"ID FAN YÜKSEK TÜKETİM\"))",
         "16": "IF(E6<=800, \"YANMA KÖTÜ KALİBRASYON YAP\", IF(E6<850, \"YANMA İDEAL\", IF(E6>875, \"YANMA PROSESİ KÖTÜ YAKIT KES\", \"YANMA ŞARTLARI SINIRDA\")))",
         "17": "IF(E17<0.9,\"DÜŞÜK SEKONDER HAVA\",\"SEKONDER HAVA NORMAL\")",
         "18": "IF(E18>0.2,\"KAÇAK HAVA FAZLA\",\"KAÇAK HAVA NORMAL\")",
@@ -721,7 +721,7 @@
         const rawUnit = unit.replace("Nm3", "Nm³").replace("MW/m2", "MW/m²");
         const label = df1AuditText(sheet["C" + row]) || df1AuditText(sheet["D" + row]) || "E" + row;
         const source = df1AuditText(sheet["C" + row]) ? df1AuditText(sheet["D" + row]) : "";
-        const warning = df1AuditText(sheet["H" + row]);
+                const warning = row === 7 ? "" : df1AuditText(sheet["H" + row]);
         const tone = !warning ? "" :
             /SINIRDA/.test(warning) ? "limit" :
             /NORMAL|STABİL|İDEAL|KAPASİTESİNDE/.test(warning) ? "normal" : "alert";
@@ -735,36 +735,50 @@
         return element;
     }
 
-    function renderDF1AuditDetail(detail, row) {
+        function renderDF1AuditDetail(detail, row) {
         const result = df1AuditRow(row);
         const warningCell = df1AuditState.sheet["H" + row];
-        const valueAddress = "E" + row;
-        const warningAddress = "H" + row;
         const value = df1AuditValue(result.cell, row);
+        const unit = result.unit && result.cell?.t !== "e" && value !== "—"
+            ? " " + result.unit
+            : "";
+
         detail.replaceChildren(
-            auditElement("p", "Excel · Kiln 1 flow · " + valueAddress + (result.warning ? " / " + warningAddress : ""), "audit-source"),
             auditElement("h3", result.label),
-            auditElement("p", value + (result.unit && result.cell?.t !== "e" && value !== "—" ? " " + result.unit : ""), "audit-reading")
+            auditElement("p", value + unit, "audit-reading")
         );
 
-        if (result.source) detail.append(auditElement("p", result.source));
         if (result.warning) {
-            detail.append(auditElement("h4", [7, 16].includes(row) ? "SHC kaynaklı proses uyarısı" : "Proses uyarısı"),
-                auditElement("p", result.warning));
+            const title = [7, 16].includes(row)
+                ? "SHC kaynaklı proses uyarısı"
+                : "Proses uyarısı";
+            detail.append(auditElement("h4", title), auditElement("p", result.warning));
+
             if (warningCell?.f === df1VerifiedWarnings[row]) {
                 detail.append(auditElement("p", df1WarningThresholds[row], "audit-source"));
             } else if (warningCell?.f) {
                 detail.append(auditElement("code", "=" + warningCell.f));
             }
         }
+        if (row === 6) {
+            const ringWarningCell = df1AuditState.sheet.H7;
+            const ringWarning = df1AuditText(ringWarningCell);
 
-        const formula = result.cell?.f;
-        if (!formula) return;
-        detail.append(auditElement("h4", "Excel hesabı"), auditElement("code", "=" + formula));
-        if (/!/.test(formula)) {
-            detail.append(auditElement("p", "Formül başka bir sayfaya başvuruyor. Excel’de kaydedilen sonuç gösteriliyor.", "audit-source"));
-            return;
+            if (ringWarning) {
+                detail.append(
+                    auditElement("h4", "Kemer oluşumu değerlendirmesi"),
+                    auditElement("p", ringWarning)
+                );
+
+                if (ringWarningCell.f === df1VerifiedWarnings[7]) {
+                    detail.append(
+                        auditElement("p", df1WarningThresholds[7], "audit-source")
+                    );
+                }
+            }
         }
+        const formula = result.cell?.f;
+        if (!formula || /!/.test(formula)) return;
 
         const inputs = [...new Set(formula.match(/\bE\$?\d+\b/g) || [])]
             .map(address => Number(address.replace(/\D/g, "")))
@@ -777,7 +791,7 @@
             const input = df1AuditRow(inputRow);
             const inputValue = df1AuditValue(input.cell, inputRow);
             list.append(
-                auditElement("dt", (input.label || ("E" + inputRow)) + " · E" + inputRow),
+                auditElement("dt", input.label),
                 auditElement("dd", inputValue + (input.unit && inputValue !== "—" ? " " + input.unit : ""))
             );
         });
@@ -847,9 +861,34 @@
             groupTitle.colSpan = 3;
             body.insertRow().append(groupTitle);
 
+            const isInputsGroup = group === "Hesap girdileri";
+
+            if (isInputsGroup) {
+                const toggle = auditElement("button", "", "audit-param");
+                toggle.type = "button";
+
+                function updateToggle() {
+                    const expanded = Boolean(df1AuditState.inputsExpanded);
+                    toggle.textContent = expanded ? "▾ Hesap girdileri" : "▸ Hesap girdileri";
+                    toggle.setAttribute("aria-expanded", String(expanded));
+                }
+
+                toggle.addEventListener("click", () => {
+                    df1AuditState.inputsExpanded = !df1AuditState.inputsExpanded;
+                    Array.from(body.rows).slice(1).forEach(inputRow => {
+                        inputRow.hidden = !df1AuditState.inputsExpanded;
+                    });
+                    updateToggle();
+                });
+
+                updateToggle();
+                groupTitle.replaceChildren(toggle);
+            }
+
             rows.forEach(row => {
                 const item = df1AuditRow(row);
                 const tableRow = body.insertRow();
+                tableRow.hidden = isInputsGroup && !df1AuditState.inputsExpanded;
                 const button = auditElement("button", item.label, "audit-param");
                 button.type = "button";
                 button.setAttribute("aria-controls", detail.id);
@@ -877,16 +916,56 @@
                 }
 
                 const statusCell = tableRow.insertCell();
-                if (item.warning) {
-                    const statusLabel = [7, 16].includes(row) ? "SHC uyarısı" :
-                        { alert: "Uyarı", limit: "Sınırda", normal: "Normal" }[item.tone];
+                const shcHigh = row === 6 && item.cell?.t === "n" && item.cell.v > 855;
+                const isExcessAir = row === 16;
+                const hasExcessAirValue = isExcessAir && item.cell?.t === "n";
+                const secondaryAirLow = row === 17 && item.cell?.t === "n" && item.cell.v < 0.9;
+                const falseAirHigh = row === 18 && item.cell?.t === "n" && item.cell.v > 0.2;
+                const idFanFlowHigh = row === 19 && item.cell?.t === "n" && item.cell.v > 1.65;
+                const burnerCapacityExceeded = row === 25 && item.cell?.t === "n" && item.cell.v > 0.95;
+                const idFanSec = row === 8 && item.cell?.t === "n" ? item.cell.v : null;
+
+                if (shcHigh || idFanSec !== null || secondaryAirLow || falseAirHigh || idFanFlowHigh || burnerCapacityExceeded || hasExcessAirValue || (!isExcessAir && item.warning)) {
+                    const labels = { alert: "Uyarı", limit: "Sınırda", normal: "Normal" };
+                    let tone = item.tone;
+                    let statusLabel = labels[tone];
+
+                    if (shcHigh) {
+                        tone = "alert";
+                        statusLabel = "SHC Yüksek";
+                    } else if (idFanSec !== null) {
+                        if (idFanSec >= 18) {
+                            tone = "alert";
+                            statusLabel = "ID Fan Yüksek Tüketim";
+                        } else {
+                            tone = idFanSec < 16 ? "normal" : "limit";
+                            statusLabel = labels[tone];
+                        }
+                    } else if (secondaryAirLow) {
+                        tone = "alert";
+                        statusLabel = "Düşük Sekonder Hava";
+                    } else if (falseAirHigh) {
+                        tone = "alert";
+                        statusLabel = "Kaçak Hava Fazla";
+                    } else if (idFanFlowHigh) {
+                        tone = "alert";
+                        statusLabel = "Yüksek ID Fan";
+                    } else if (burnerCapacityExceeded) {
+                        tone = "alert";
+                        statusLabel = "Alev Borusu Kapasite Aşıldı";
+                    } else if (hasExcessAirValue) {
+                         const isLow = item.cell.v < 0.07;
+                        tone = isLow ? "alert" : "normal";
+                        statusLabel = isLow ? "Düşük Excess Air" : "Değer normal";
+                    }
+
                     const badge = auditElement("span", statusLabel, "audit-badge");
-                    badge.dataset.tone = item.tone;
+                    badge.dataset.tone = tone;
                     statusCell.append(badge);
                 } else {
                     statusCell.textContent = "—";
                 }
-            });
+                        });
         });
 
         split.append(table, detail);
