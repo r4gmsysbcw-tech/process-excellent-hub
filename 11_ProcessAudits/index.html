@@ -867,7 +867,8 @@
                     )
                 ]);
 
-                const canvas = await window.html2canvas(content, {
+                const layout = content.closest(".layout");
+                const canvas = await window.html2canvas(layout, {
                     scale: 2,
                     windowWidth: 1500,
                     scrollX: 0,
@@ -875,13 +876,33 @@
                     logging: false,
                     onclone: clonedDocument => {
                         const page = clonedDocument.getElementById("pageContent");
+                        const pdfLayout = page.closest(".layout");
+                        const workspace = pdfLayout.querySelector(".workspace");
+                        const sidebar = pdfLayout.querySelector(".sidebar");
+
+                        Object.assign(pdfLayout.style, {
+                            width: "1500px",
+                            minHeight: "0",
+                            alignItems: "stretch"
+                        });
+                        Object.assign(workspace.style, {
+                            height: "auto",
+                            overflow: "visible"
+                        });
+                        Object.assign(sidebar.style, {
+                            position: "static",
+                            height: "auto",
+                            alignSelf: "stretch",
+                            overflow: "visible"
+                        });
                         Object.assign(page.style, {
-                            width: "1200px",
                             height: "auto",
                             maxHeight: "none",
                             overflow: "visible",
                             flex: "none"
                         });
+
+                        sidebar.scrollTop = 0;
                         page.scrollTop = 0;
                         page.querySelector(".audit-actions").remove();
                         page.querySelector(".audit-detail").style.position = "static";
