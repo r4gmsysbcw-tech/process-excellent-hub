@@ -587,8 +587,9 @@
                 8: "<16 normal · 16–<18 sınırda · ≥18 yüksek (kWh/tck)",
         16: "SHC ≤800 kalibrasyon uyarısı · >800 ve <850 ideal · 850–875 sınırda · >875 yanma uyarısı (kcal/kgck)",
         17: "<0,9 düşük · ≥0,9 normal (Nm³/kgck)",
-        18: ">0,2 fazla · ≤0,2 normal (Nm³/kgck)",
+        18: "≤0,14 normal · >0,14 ve ≤0,20 sınırda · >0,20 fazla (Nm³/kgck)",
         19: "<1,55 düşük · 1,55–1,65 normal · >1,65 yüksek (Nm³/kgck)",
+                22: "≤6,5 normal · >6,5 ve <8 sınırda · ≥8 yüksek (MW/m²)",
         23: "<1,60 düşük · 1,60–1,85 normal · >1,85 yüksek (Nm³/kgck)",
         24: "<%50 düşük · %50–55 sınırda · >%55 normal",
         25: "<%90 kapasitesinde · %90–95 sınırda · >%95 kapasite aşıldı"
@@ -599,8 +600,9 @@
                 "8": "IF(E8<16,\"ID FAN NORMAL TÜKETİM\",IF(E8<18,\"ID FAN TÜKETİMİ SINIRDA\",\"ID FAN YÜKSEK TÜKETİM\"))",
         "16": "IF(E6<=800, \"YANMA KÖTÜ KALİBRASYON YAP\", IF(E6<850, \"YANMA İDEAL\", IF(E6>875, \"YANMA PROSESİ KÖTÜ YAKIT KES\", \"YANMA ŞARTLARI SINIRDA\")))",
         "17": "IF(E17<0.9,\"DÜŞÜK SEKONDER HAVA\",\"SEKONDER HAVA NORMAL\")",
-        "18": "IF(E18>0.2,\"KAÇAK HAVA FAZLA\",\"KAÇAK HAVA NORMAL\")",
+        "18": "IF(E18>0.2,\"KAÇAK HAVA FAZLA\",IF(E18<=0.14,\"KAÇAK HAVA NORMAL\",\"KAÇAK HAVA SINIRDA\"))",
         "19": "IF(E19<1.55, \"DÜŞÜK ID FAN\", IF(E19>1.65, \"YÜKSEK ID FAN\", \"ID FAN NORMAL\"))",
+                "22": "IF(E22<=6.5,\"ISIL YÜK NORMAL\",IF(E22>=8,\"ISIL YÜK YÜKSEK\",\"ISIL YÜK SINIRDA\"))",
         "23": "IF(E23<1.6, \"SOĞUTMA HAVASINI ARTTIR\", IF(E23>1.85, \"YÜKSEK SOĞUTMA HAVASI\", \"SOĞUTMA HAVASI NORMAL\"))",
         "24": "IF(E24<0.5, \"SOĞUTMA VERİMİ DÜŞÜK\", IF(E24>0.55, \"SOĞUTMA VERİMİ NORMAL\", \"SOĞUTMA VERİMİ SINIRDA\"))",
         "25": "IF(E25<0.9, \"ALEV BORUSU KAPASİTESİNDE\", IF(E25>0.95, \"ALEV BORUSU KAPASİTE AŞILDI\", \"BURNER KAPASİTE SINIRDA\"))"
@@ -828,7 +830,98 @@
         picker.accept = ".xlsx";
         picker.setAttribute("aria-label", "DF1 odit Excel dosyası");
         picker.addEventListener("change", () => loadDF1Audit(picker.files[0]));
-        toolbar.append(heading, picker);
+        const printButton = auditElement("button", "PDF olarak kaydet", "audit-print-button");
+        printButton.type = "button";
+        printButton.disabled = !df1AuditState.sheet || df1AuditState.busy;
+        printButton.addEventListener("click", async () => {
+            printButton.disabled = true;
+            printButton.textContent = "PDF hazırlanıyor…";
+
+            const loadScript = (url, isReady) => {
+                if (isReady()) return Promise.resolve();
+
+                return new Promise((resolve, reject) => {
+                    const script = document.createElement("script");
+                    script.src = url;
+                    script.onload = () => {
+                        if (isReady()) resolve();
+                        else reject(new Error("PDF bileşeni başlatılamadı."));
+                    };
+                    script.onerror = () => {
+                        script.remove();
+                        reject(new Error("PDF bileşeni yüklenemedi."));
+                    };
+                    document.head.append(script);
+                });
+            };
+
+            try {
+                await Promise.all([
+                    loadScript(
+                        "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+                        () => typeof window.html2canvas === "function"
+                    ),
+                    loadScript(
+                        "https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js",
+                        () => typeof window.jspdf?.jsPDF === "function"
+                    )
+                ]);
+
+                const canvas = await window.html2canvas(content, {
+                    scale: 2,
+                    windowWidth: 1500,
+                    scrollX: 0,
+                    scrollY: 0,
+                    logging: false,
+                    onclone: clonedDocument => {
+                        const page = clonedDocument.getElementById("pageContent");
+                        Object.assign(page.style, {
+                            width: "1200px",
+                            height: "auto",
+                            maxHeight: "none",
+                            overflow: "visible",
+                            flex: "none"
+                        });
+                        page.scrollTop = 0;
+                        page.querySelector(".audit-actions").remove();
+                        page.querySelector(".audit-detail").style.position = "static";
+                        page.querySelectorAll(".audit-table tr[hidden]").forEach(row => {
+                            row.hidden = false;
+                        });
+                        const inputsHeading = page.querySelector(".audit-table button[aria-expanded]");
+                        if (inputsHeading) inputsHeading.textContent = "Hesap girdileri";
+                    }
+                });
+
+                const pdf = new window.jspdf.jsPDF({
+                    orientation: "portrait",
+                    unit: "mm",
+                    format: "a3",
+                    compress: true
+                });
+                const margin = 10;
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const scale = Math.min(
+                    (pageWidth - 2 * margin) / canvas.width,
+                    (pageHeight - 2 * margin) / canvas.height
+                );
+                const width = canvas.width * scale;
+                const height = canvas.height * scale;
+
+                const image = canvas.toDataURL("image/jpeg", 0.96);
+                pdf.addImage(image, "JPEG", (pageWidth - width) / 2, margin, width, height);
+                pdf.save("Kiln-1-Odit-Parametreleri.pdf");
+            } catch {
+                window.alert("PDF hazırlanamadı. Bağlantıyı kontrol edip tekrar deneyin.");
+            } finally {
+                printButton.textContent = "PDF olarak kaydet";
+                printButton.disabled = !df1AuditState.sheet || df1AuditState.busy;
+            }
+        });
+        const actions = auditElement("div", null, "audit-actions");
+        actions.append(picker, printButton);
+        toolbar.append(heading, actions);
         content.replaceChildren(toolbar);
 
         if (!df1AuditState.sheet) {
@@ -920,17 +1013,30 @@
                 const isExcessAir = row === 16;
                 const hasExcessAirValue = isExcessAir && item.cell?.t === "n";
                 const secondaryAirLow = row === 17 && item.cell?.t === "n" && item.cell.v < 0.9;
-                const falseAirHigh = row === 18 && item.cell?.t === "n" && item.cell.v > 0.2;
+                const falseAirCell = [7, 18].includes(row) ? df1AuditState.sheet.E18 : null;
+                const falseAir = falseAirCell?.t === "n" ? falseAirCell.v : null;
                 const idFanFlowHigh = row === 19 && item.cell?.t === "n" && item.cell.v > 1.65;
                 const burnerCapacityExceeded = row === 25 && item.cell?.t === "n" && item.cell.v > 0.95;
                 const idFanSec = row === 8 && item.cell?.t === "n" ? item.cell.v : null;
+                const kilnHeatLoad = row === 22 && item.cell?.t === "n" ? item.cell.v : null;
 
-                if (shcHigh || idFanSec !== null || secondaryAirLow || falseAirHigh || idFanFlowHigh || burnerCapacityExceeded || hasExcessAirValue || (!isExcessAir && item.warning)) {
+                if (kilnHeatLoad !== null || shcHigh || idFanSec !== null || secondaryAirLow || falseAir !== null || idFanFlowHigh || burnerCapacityExceeded || hasExcessAirValue || (!isExcessAir && item.warning)) {
                     const labels = { alert: "Uyarı", limit: "Sınırda", normal: "Normal" };
                     let tone = item.tone;
                     let statusLabel = labels[tone];
 
-                    if (shcHigh) {
+                    if (kilnHeatLoad !== null) {
+                        if (kilnHeatLoad <= 6.5) {
+                            tone = "normal";
+                            statusLabel = "Isıl Yük Normal";
+                        } else if (kilnHeatLoad >= 8) {
+                            tone = "alert";
+                            statusLabel = "Isıl Yük Yüksek";
+                        } else {
+                            tone = "limit";
+                            statusLabel = "Isıl Yük Sınırda";
+                        }
+                    } else if (shcHigh) {
                         tone = "alert";
                         statusLabel = "SHC Yüksek";
                     } else if (idFanSec !== null) {
@@ -944,10 +1050,18 @@
                     } else if (secondaryAirLow) {
                         tone = "alert";
                         statusLabel = "Düşük Sekonder Hava";
-                    } else if (falseAirHigh) {
-                        tone = "alert";
-                        statusLabel = "Kaçak Hava Fazla";
-                    } else if (idFanFlowHigh) {
+                    } else if (falseAir !== null) {
+                        if (falseAir <= 0.14) {
+                            tone = "normal";
+                            statusLabel = "Normal";
+                        } else if (falseAir <= 0.20) {
+                            tone = "limit";
+                            statusLabel = "Kaçak Hava Sınırda";
+                        } else {
+                            tone = "alert";
+                            statusLabel = "Kaçak Hava Fazla";
+                        }
+                                        } else if (idFanFlowHigh) {
                         tone = "alert";
                         statusLabel = "Yüksek ID Fan";
                     } else if (burnerCapacityExceeded) {
