@@ -866,6 +866,10 @@ body.overview-theme:not(.main-kpi-page):not(.kpi-summary-page) #kiln {
     border-color: rgba(88, 104, 83, 0.16);
     box-shadow: 0 12px 28px rgba(45, 54, 40, 0.08);
 }
+body:not(.kpi-summary-page) #summaryExportPdf {
+    display: none;
+}
+
     </style>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -993,7 +997,123 @@ body.overview-theme:not(.main-kpi-page):not(.kpi-summary-page) #kiln {
         style="display: none;">
         Excel'i Güncelle
     </button>
+<button class="button" type="button" id="summaryExportPdf">PDF Olarak Kaydet</button>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js"></script>
+<script>
+document.getElementById("summaryExportPdf").addEventListener("click", async function () {
+    const button = this;
+    button.disabled = true;
+    button.textContent = "PDF hazırlanıyor…";
 
+    try {
+        const scale = 1.5;
+        const main = document.querySelector(".main");
+        let rowEnds = [];
+        let headerStart = 0;
+        let headerEnd = 0;
+        let tableEnd = 0;
+
+        const canvas = await window.html2canvas(main, {
+            scale,
+            windowWidth: 1200,
+            scrollX: 0,
+            scrollY: 0,
+            backgroundColor: "#ffffff",
+            logging: false,
+            onclone(doc) {
+                const page = doc.querySelector(".main");
+                const style = doc.createElement("style");
+                style.textContent = `
+                    .app { display: block; min-height: 0; }
+                    .main { width: 1120px; padding: 16px; }
+                    .sidebar, .summary-actions, .topbar a,
+                    #summaryExcelImportPanel, .summary-filter-toolbar {
+                        display: none !important;
+                    }
+                    #kpiSummaryView .summary-top { position: static; }
+                    #kpiSummaryView .summary-gauge-status { background: #f4f6f9; }
+                    #kpiSummaryView #summaryChartDescription + div {
+                        height: auto !important;
+                        min-height: 150px;
+                    }
+                    #summaryKpiChart { max-width: 100%; }
+                    #kpiSummaryView .summary-table-card,
+                    #kpiSummaryView .summary-table-wrap { overflow: visible; }
+                    #kpiSummaryView .summary-table { min-width: 0; }
+                    #kpiSummaryView .summary-table th,
+                    #kpiSummaryView .summary-table td {
+                        position: static;
+                        white-space: normal;
+                        overflow-wrap: anywhere;
+                    }
+                        #kpiSummaryView .summary-table :is(th, td):nth-child(n+3):nth-child(-n+7) {
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+                `;
+                doc.head.appendChild(style);
+
+                const table = page.querySelector(".summary-table");
+                table.querySelectorAll("tr[hidden]").forEach(row => { row.hidden = false; });
+                const top = page.getBoundingClientRect().top;
+                const pixel = y => Math.round((y - top) * scale);
+                const header = table.tHead.getBoundingClientRect();
+
+                headerStart = pixel(header.top);
+                headerEnd = pixel(header.bottom);
+                tableEnd = pixel(table.getBoundingClientRect().bottom);
+                rowEnds = Array.from(table.querySelectorAll("tbody tr:not(.summary-group)"),
+                    row => pixel(row.getBoundingClientRect().bottom));
+            }
+        });
+
+        const pdf = new window.jspdf.jsPDF({
+            orientation: "landscape", unit: "mm", format: "a4", compress: true
+        });
+        const margin = 10;
+        const width = pdf.internal.pageSize.getWidth() - 2 * margin;
+        const bottom = pdf.internal.pageSize.getHeight() - margin;
+        const mmPerPixel = width / canvas.width;
+
+        function addSlice(start, end, y) {
+            const slice = document.createElement("canvas");
+            slice.width = canvas.width;
+            slice.height = end - start;
+            slice.getContext("2d").drawImage(canvas,
+                0, start, slice.width, slice.height, 0, 0, slice.width, slice.height);
+            const height = slice.height * mmPerPixel;
+            pdf.addImage(slice, "JPEG", margin, y, width, height);
+            return height;
+        }
+
+        let start = 0;
+        while (start < canvas.height) {
+            let y = margin;
+            if (start > 0) {
+                pdf.addPage();
+                if (start >= headerEnd && start < tableEnd) {
+                    y += addSlice(headerStart, headerEnd, y);
+                }
+            }
+
+            const limit = Math.min(canvas.height, start + Math.floor((bottom - y) / mmPerPixel));
+            const rowEnd = rowEnds.filter(end => end > start && end <= limit).pop();
+            const end = limit < tableEnd ? (rowEnd ?? limit) : limit;
+            addSlice(start, end, y);
+            start = end;
+        }
+
+        pdf.save("KPI-Ozeti.pdf");
+    } catch (error) {
+        console.error("KPI PDF:", error);
+        alert("PDF hazırlanamadı. Sayfayı yenileyip tekrar dene.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "PDF Olarak Kaydet";
+    }
+});
+</script>
     <button class="button" type="button" id="toggleExcelImportButton">
         Excel'i Güncelle
     </button>
