@@ -1,0 +1,783 @@
+<svg role="img" aria-labelledby="df1-drawing-title" viewBox="10 65 1800 1270" xmlns="http://www.w3.org/2000/svg"><title id="df1-drawing-title">Excel kaynak çizimi: DF1 ön ısıtıcı, döner fırın, klinker soğutucu ve atık gaz hattı</title><defs><marker id="df1-arrow-1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#C8832A"/></marker><marker id="df1-arrow-2" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#FFFFFF"/></marker><marker id="df1-arrow-3" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#F2C27B"/></marker><marker id="df1-arrow-4" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#D9342B"/></marker><marker id="df1-arrow-5" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#47A9E6"/></marker><marker id="df1-arrow-6" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#555555"/></marker><marker id="df1-arrow-7" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#BFE3FA"/></marker><marker id="df1-arrow-8" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#1F4E8A"/></marker></defs>
+<g transform="translate(270 712) rotate(0 5.24934e-05 96.5)">
+<path d="M0 193 L0 0" fill="none" stroke="#1F4E8A" stroke-width="25" stroke-linejoin="round"/>
+</g>
+<g transform="translate(270 712) rotate(0 5.24934e-05 96.5)">
+<path d="M0 193 L0 0" fill="none" stroke="#5B8FD0" stroke-width="22" stroke-linejoin="round"/>
+</g>
+<g transform="translate(212 712) rotate(0 58 5.24934e-05)">
+<path d="M0 0 L116 0" fill="none" stroke="#1F4E8A" stroke-width="21" stroke-linejoin="round"/>
+</g>
+<g transform="translate(212 712) rotate(0 58 5.24934e-05)">
+<path d="M0 0 L116 0" fill="none" stroke="#5B8FD0" stroke-width="18" stroke-linejoin="round"/>
+</g>
+<g transform="translate(160 505) rotate(0 18 92.5)">
+<path d="M0 185 L0 0 L36 0" fill="none" stroke="#1F4E8A" stroke-width="17" stroke-linejoin="round"/>
+</g>
+<g transform="translate(160 505) rotate(0 18 92.5)">
+<path d="M0 185 L0 0 L36 0" fill="none" stroke="#5B8FD0" stroke-width="14" stroke-linejoin="round"/>
+</g>
+<g transform="translate(344 505) rotate(0 18 92.5)">
+<path d="M36 185 L36 0 L0 0" fill="none" stroke="#1F4E8A" stroke-width="17" stroke-linejoin="round"/>
+</g>
+<g transform="translate(344 505) rotate(0 18 92.5)">
+<path d="M36 185 L36 0 L0 0" fill="none" stroke="#5B8FD0" stroke-width="14" stroke-linejoin="round"/>
+</g>
+<g transform="translate(270 325) rotate(0 5.24934e-05 77.5)">
+<path d="M0 155 L0 0" fill="none" stroke="#1F4E8A" stroke-width="19" stroke-linejoin="round"/>
+</g>
+<g transform="translate(270 325) rotate(0 5.24934e-05 77.5)">
+<path d="M0 155 L0 0" fill="none" stroke="#5B8FD0" stroke-width="16" stroke-linejoin="round"/>
+</g>
+<g transform="translate(166 325) rotate(0 104 5.24934e-05)">
+<path d="M0 0 L208 0" fill="none" stroke="#1F4E8A" stroke-width="17" stroke-linejoin="round"/>
+</g>
+<g transform="translate(166 325) rotate(0 104 5.24934e-05)">
+<path d="M0 0 L208 0" fill="none" stroke="#5B8FD0" stroke-width="14" stroke-linejoin="round"/>
+</g>
+<g transform="translate(120 168) rotate(0 39.5 66)">
+<path d="M0 132 L0 0 L79 0" fill="none" stroke="#1F4E8A" stroke-width="17" stroke-linejoin="round"/>
+</g>
+<g transform="translate(120 168) rotate(0 39.5 66)">
+<path d="M0 132 L0 0 L79 0" fill="none" stroke="#5B8FD0" stroke-width="14" stroke-linejoin="round"/>
+</g>
+<g transform="translate(341 168) rotate(0 39.5 66)">
+<path d="M79 132 L79 0 L0 0" fill="none" stroke="#1F4E8A" stroke-width="17" stroke-linejoin="round"/>
+</g>
+<g transform="translate(341 168) rotate(0 39.5 66)">
+<path d="M79 132 L79 0 L0 0" fill="none" stroke="#5B8FD0" stroke-width="14" stroke-linejoin="round"/>
+</g>
+<g transform="translate(230 110) rotate(0 40 16)">
+<path d="M0 32 L0 0 L80 0 L80 32" fill="none" stroke="#1F4E8A" stroke-width="17" stroke-linejoin="round"/>
+</g>
+<g transform="translate(230 110) rotate(0 40 16)">
+<path d="M0 32 L0 0 L80 0 L80 32" fill="none" stroke="#5B8FD0" stroke-width="14" stroke-linejoin="round"/>
+</g>
+<g transform="translate(270 92) rotate(0 160 9)">
+<path d="M0 18 L0 0 L320 0" fill="none" stroke="#1F4E8A" stroke-width="19" stroke-linejoin="round"/>
+</g>
+<g transform="translate(270 92) rotate(0 160 9)">
+<path d="M0 18 L0 0 L320 0" fill="none" stroke="#5B8FD0" stroke-width="16" stroke-linejoin="round"/>
+</g>
+<g transform="translate(265 815) rotate(0 5 5)">
+<path d="M0 10 L5 0 L10 10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(155 595) rotate(0 5 5)">
+<path d="M0 10 L5 0 L10 10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(375 595) rotate(0 5 5)">
+<path d="M0 10 L5 0 L10 10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(265 395) rotate(0 5 5)">
+<path d="M0 10 L5 0 L10 10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(115 225) rotate(0 5 5)">
+<path d="M0 10 L5 0 L10 10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(415 225) rotate(0 5 5)">
+<path d="M0 10 L5 0 L10 10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(415 87) rotate(0 5 5)">
+<path d="M0 0 L10 5 L0 10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(515 87) rotate(0 5 5)">
+<path d="M0 0 L10 5 L0 10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(221.32 140) rotate(0 8.68 6)">
+<rect width="17.36" height="12" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(199 150) rotate(0 31 56)">
+<path d="M0 0 L62 0 L62 40 L38 112 L24 112 L0 40 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(225 262) rotate(0 5 7)">
+<rect width="10" height="14" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(222.327 161.75) rotate(0 7.67249 9.37501)">
+<rect width="15.345" height="18.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="7.67249" y="15" text-anchor="middle" xml:space="preserve"><tspan font-size="15" font-weight="700" fill="#FFFFFF">4</tspan></text>
+</g>
+<g transform="translate(301.32 140) rotate(0 8.68 6)">
+<rect width="17.36" height="12" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(279 150) rotate(0 31 56)">
+<path d="M0 0 L62 0 L62 40 L38 112 L24 112 L0 40 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(305 262) rotate(0 5 7)">
+<rect width="10" height="14" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(302.327 161.75) rotate(0 7.67249 9.37501)">
+<rect width="15.345" height="18.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="7.67249" y="15" text-anchor="middle" xml:space="preserve"><tspan font-size="15" font-weight="700" fill="#FFFFFF">4</tspan></text>
+</g>
+<g transform="translate(107.12 295) rotate(0 12.88 6)">
+<rect width="25.76" height="12" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(74 305) rotate(0 46 70)">
+<path d="M0 0 L92 0 L92 48 L53.36 140 L38.64 140 L0 48 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(114.64 445) rotate(0 5.36 7)">
+<rect width="10.72" height="14" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(112.327 320.75) rotate(0 7.67249 9.37501)">
+<rect width="15.345" height="18.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="7.67249" y="15" text-anchor="middle" xml:space="preserve"><tspan font-size="15" font-weight="700" fill="#FFFFFF">3</tspan></text>
+</g>
+<g transform="translate(407.12 295) rotate(0 12.88 6)">
+<rect width="25.76" height="12" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(374 305) rotate(0 46 70)">
+<path d="M0 0 L92 0 L92 48 L53.36 140 L38.64 140 L0 48 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(414.64 445) rotate(0 5.36 7)">
+<rect width="10.72" height="14" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(412.327 320.75) rotate(0 7.67249 9.37501)">
+<rect width="15.345" height="18.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="7.67249" y="15" text-anchor="middle" xml:space="preserve"><tspan font-size="15" font-weight="700" fill="#FFFFFF">3</tspan></text>
+</g>
+<g transform="translate(249 475) rotate(0 21 6)">
+<rect width="42" height="12" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(195 485) rotate(0 75 83.5)">
+<path d="M0 0 L150 0 L150 55 L87 167 L63 167 L0 55 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(260 652) rotate(0 10 7)">
+<rect width="20" height="14" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(262.327 504.25) rotate(0 7.67249 9.37501)">
+<rect width="15.345" height="18.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="7.67249" y="15" text-anchor="middle" xml:space="preserve"><tspan font-size="15" font-weight="700" fill="#FFFFFF">2</tspan></text>
+</g>
+<g transform="translate(146 685) rotate(0 14 6)">
+<rect width="28" height="12" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(110 695) rotate(0 50 81.5)">
+<path d="M0 0 L100 0 L100 55 L58 163 L42 163 L0 55 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(154 858) rotate(0 6 7)">
+<rect width="12" height="14" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(152.327 714.25) rotate(0 7.67249 9.37501)">
+<rect width="15.345" height="18.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="7.67249" y="15" text-anchor="middle" xml:space="preserve"><tspan font-size="15" font-weight="700" fill="#FFFFFF">1</tspan></text>
+</g>
+<g transform="translate(366 685) rotate(0 14 6)">
+<rect width="28" height="12" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(330 695) rotate(0 50 81.5)">
+<path d="M0 0 L100 0 L100 55 L58 163 L42 163 L0 55 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(374 858) rotate(0 6 7)">
+<rect width="12" height="14" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(372.327 714.25) rotate(0 7.67249 9.37501)">
+<rect width="15.345" height="18.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="7.67249" y="15" text-anchor="middle" xml:space="preserve"><tspan font-size="15" font-weight="700" fill="#FFFFFF">1</tspan></text>
+</g>
+<g transform="translate(230 276) rotate(0 5.24934e-05 21)">
+<path d="M0 0 L0 42" fill="none" stroke="#C8832A" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#df1-arrow-1)"/>
+
+</g>
+<g transform="translate(310 276) rotate(0 5.24934e-05 21)">
+<path d="M0 0 L0 42" fill="none" stroke="#C8832A" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#df1-arrow-1)"/>
+
+</g>
+<g transform="translate(120 459) rotate(0 16 50.5)">
+<path d="M0 0 L0 101 L32 101" fill="none" stroke="#C8832A" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#df1-arrow-1)"/>
+
+</g>
+<g transform="translate(388 459) rotate(0 16 50.5)">
+<path d="M32 0 L32 101 L0 101" fill="none" stroke="#C8832A" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#df1-arrow-1)"/>
+
+</g>
+<g transform="translate(264 666) rotate(0 5.24934e-05 19)">
+<path d="M0 0 L0 38" fill="none" stroke="#C8832A" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#df1-arrow-1)"/>
+
+</g>
+<g transform="translate(160 872) rotate(0 22.5 26.5)">
+<path d="M0 0 L0 53 L45 53" fill="none" stroke="#C8832A" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#df1-arrow-1)"/>
+
+</g>
+<g transform="translate(318 872) rotate(0 31 16.5)">
+<path d="M62 0 L62 20 L0 20 L0 33" fill="none" stroke="#C8832A" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#df1-arrow-1)"/>
+
+</g>
+<g transform="translate(150 112) rotate(0 10 24)">
+<path d="M0 0 L20 0 L20 48" fill="none" stroke="#C8832A" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#df1-arrow-1)"/>
+
+</g>
+<g transform="translate(385 140) rotate(0 57.5 10)">
+<path d="M115 0 L0 0 L0 20" fill="none" stroke="#C8832A" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#df1-arrow-1)"/>
+
+</g>
+<g transform="translate(130.691 93.3642) rotate(0 20.7975 8.12499)">
+<rect width="41.595" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="41.595" y="16" text-anchor="end" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#C8832A">Farin Besleme</tspan></text>
+</g>
+<g transform="translate(538.85 316.364) rotate(0 32.1462 8.12499)">
+<rect width="64.2925" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(390.571 119.079) rotate(0 51.965 8.12499)">
+<rect width="103.93" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="0" y="16" text-anchor="start" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#C8832A">Farin Besleme</tspan></text>
+</g>
+<g transform="translate(455.429 469.036) rotate(0 44.0725 9.37501)">
+<rect width="88.145" height="18.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="0" y="16" text-anchor="start" xml:space="preserve"><tspan font-size="15" font-weight="700" fill="#1F4E8A">ÖN </tspan><tspan font-size="16" font-weight="700" fill="#1F4E8A">ISITICI</tspan></text>
+</g>
+<g transform="translate(20 509.6) rotate(0 36.6088 7.5)">
+<rect width="73.2175" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(20 523.6) rotate(0 25.4088 7.5)">
+<rect width="50.8175" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(205 895) rotate(0 62.5 52.5)">
+<path d="M0 0 L125 0 L125 105 L45 105 L0 65 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(248.959 1005.08) rotate(0 38.1837 8.12499)">
+<rect width="76.3675" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="38.1837" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#1B2A3A">Fırın Girişi</tspan></text>
+</g>
+<g transform="translate(590.189 851.55) rotate(0 12.24 6.87501)">
+<rect width="24.48" height="13.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(330 914) rotate(0 410 36)">
+<rect width="820" height="72" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(461 907) rotate(0 9 43)">
+<rect width="18" height="86" rx="0" fill="#1F4E8A" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(452 998) rotate(0 18 11)">
+<rect width="36" height="22" rx="0" fill="#1F4E8A" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(470 993) rotate(0 5.24934e-05 2.5)">
+<path d="M0 0 L0 5" fill="none" stroke="#1F4E8A" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<g transform="translate(781 907) rotate(0 9 43)">
+<rect width="18" height="86" rx="0" fill="#1F4E8A" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(772 998) rotate(0 18 11)">
+<rect width="36" height="22" rx="0" fill="#1F4E8A" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(790 993) rotate(0 5.24934e-05 2.5)">
+<path d="M0 0 L0 5" fill="none" stroke="#1F4E8A" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1051 907) rotate(0 9 43)">
+<rect width="18" height="86" rx="0" fill="#1F4E8A" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1042 998) rotate(0 18 11)">
+<rect width="36" height="22" rx="0" fill="#1F4E8A" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1060 993) rotate(0 5.24934e-05 2.5)">
+<path d="M0 0 L0 5" fill="none" stroke="#1F4E8A" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<g transform="translate(618 903) rotate(0 6 47)">
+<rect width="12" height="94" rx="0" fill="#26456F" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(604 998) rotate(0 20 13)">
+<rect width="40" height="26" rx="0" fill="#26456F" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(644 1011) rotate(0 14 5.24934e-05)">
+<path d="M0 0 L28 0" fill="none" stroke="#26456F" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<g transform="translate(673 1000) rotate(0 11 11)">
+<ellipse cx="11" cy="11" rx="11" ry="11" fill="#FFFFFF" stroke="#1F4E8A" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g transform="translate(675.4 1004.1) rotate(0 8.6 7.5)">
+<rect width="17.2" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="8.6" y="12" text-anchor="middle" xml:space="preserve"><tspan font-size="12" font-weight="700" fill="#1F4E8A">M</tspan></text>
+</g>
+<g transform="translate(585.114 1027.74) rotate(0 36.6 7.5)">
+<rect width="73.2" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="36.6" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#1B2A3A">Fırın Tahriki</tspan></text>
+</g>
+<g transform="translate(960 926) rotate(0 101.099 24)">
+<path d="M202.198 24 C159.63 0 85.1359 2 0 24 C85.1359 46 159.63 48 202.198 24 Z" fill="#FFE14D" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(720 950) rotate(0 105 5.24934e-05)">
+<path d="M210 0 L0 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#df1-arrow-2)"/>
+</g>
+<g transform="translate(859.354 927.924) rotate(0 32.4787 7.5)">
+<rect width="64.9575" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="32.4787" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#FFFFFF">Fırın Gazı</tspan></text>
+</g>
+<g transform="translate(356.571 954.857) rotate(0 100 5.24934e-05)">
+<path d="M0 0 L200 0" fill="none" stroke="#F2C27B" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#df1-arrow-3)"/>
+</g>
+<g transform="translate(563.283 1069.66) rotate(0 80.7175 10)">
+<rect width="161.435" height="20" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="80.7175" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#1F4E8A">DÖNER FIRIN DF1</tspan></text>
+</g>
+<g transform="translate(1150 895) rotate(0 45 72.5)">
+<path d="M0 0 L90 0 L90 100 L0 145 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1154.31 872.6) rotate(0 40.6862 7.5)">
+<rect width="81.3725" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1160 945) rotate(0 105 5)">
+<rect width="210" height="10" rx="0" fill="#8C99A8" stroke="#4A5868" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1370 936) rotate(0 20 14)">
+<path d="M0 0 L40 0 L40 28 L0 28 Z" fill="#8C99A8" stroke="#4A5868" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1367.28 968.528) rotate(0 24.84 8.12499)">
+<rect width="49.68" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="24.84" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#1B2A3A">Brülör</tspan></text>
+</g>
+<g transform="translate(1390 860) rotate(0 5.24934e-05 37)">
+<path d="M0 0 L0 74" fill="none" stroke="#D9342B" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#df1-arrow-4)"/>
+
+</g>
+<g transform="translate(1363.16 834.698) rotate(0 40.3275 7.5)">
+<rect width="80.655" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="0" y="16" text-anchor="start" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#D9342B">Kömür </tspan></text>
+</g>
+<g transform="translate(1455 935) rotate(0 15 15)">
+<ellipse cx="15" cy="15" rx="15" ry="15" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1461.75 941.75) rotate(0 8.62499 8.24997)">
+<path d="M0 0 L17.25 8.24997 L0 16.4999 Z" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1413 950) rotate(0 20 5.24934e-05)">
+<path d="M40 0 L0 0" fill="none" stroke="#47A9E6" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#df1-arrow-5)"/>
+
+</g>
+<g transform="translate(1492 941.171) rotate(0 39.225 7.5)">
+<rect width="78.45" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="0" y="16" text-anchor="start" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#1B2A3A">Primer Hava</tspan></text>
+</g>
+<g transform="translate(1492 952.55) rotate(0 47.5025 6.87501)">
+<rect width="95.005" height="13.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1150 995) rotate(0 285 55)">
+<path d="M90 0 L570 0 L570 110 L40 110 L0 45 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1165 1052) rotate(0 272.5 4)">
+<path d="M0 0 L545 8" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1260 1042) rotate(0 100 1.5)">
+<path d="M0 0 L200 3" fill="none" stroke="#555555" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#df1-arrow-6)"/>
+
+</g>
+<g transform="translate(1285 1062) rotate(0 5.24934e-05 21.5)">
+<path d="M0 0 L0 43" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1380 1062) rotate(0 5.24934e-05 21.5)">
+<path d="M0 0 L0 43" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1475 1062) rotate(0 5.24934e-05 21.5)">
+<path d="M0 0 L0 43" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1570 1062) rotate(0 5.24934e-05 21.5)">
+<path d="M0 0 L0 43" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1645 1062) rotate(0 5.24934e-05 21.5)">
+<path d="M0 0 L0 43" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1225.19 1080.65) rotate(0 12.31 8.12499)">
+<rect width="24.6201" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="12.31" y="13" text-anchor="middle" xml:space="preserve"><tspan font-size="13" font-weight="700" fill="#FFFFFF">K1</tspan></text>
+</g>
+<g transform="translate(1320.19 1080.65) rotate(0 12.31 8.12499)">
+<rect width="24.6201" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="12.31" y="13" text-anchor="middle" xml:space="preserve"><tspan font-size="13" font-weight="700" fill="#FFFFFF">K2</tspan></text>
+</g>
+<g transform="translate(1415.19 1080.65) rotate(0 12.31 8.12499)">
+<rect width="24.6201" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="12.31" y="13" text-anchor="middle" xml:space="preserve"><tspan font-size="13" font-weight="700" fill="#FFFFFF">K3</tspan></text>
+</g>
+<g transform="translate(1510.19 1080.65) rotate(0 12.31 8.12499)">
+<rect width="24.6201" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="12.31" y="13" text-anchor="middle" xml:space="preserve"><tspan font-size="13" font-weight="700" fill="#FFFFFF">K4</tspan></text>
+</g>
+<g transform="translate(1595.19 1080.65) rotate(0 12.31 8.12499)">
+<rect width="24.6201" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="12.31" y="13" text-anchor="middle" xml:space="preserve"><tspan font-size="13" font-weight="700" fill="#FFFFFF">K5</tspan></text>
+</g>
+<g transform="translate(1670.19 1080.65) rotate(0 12.31 8.12499)">
+<rect width="24.6201" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="12.31" y="13" text-anchor="middle" xml:space="preserve"><tspan font-size="13" font-weight="700" fill="#FFFFFF">K6</tspan></text>
+</g>
+<g transform="translate(1175 978) rotate(0 62.5 23.5)">
+<path d="M125 47 L0 0" fill="none" stroke="#BFE3FA" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#df1-arrow-7)"/>
+</g>
+<g transform="translate(1216.86 1019.84) rotate(0 46.855 6.87501)">
+<rect width="93.71" height="13.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="46.855" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#FFFFFF">Sekonder</tspan><tspan font-size="16" font-weight="700" fill="#FFFFFF"> Hava</tspan></text>
+</g>
+<g transform="translate(1344.29 1017.75) rotate(0 90.71 9.37501)">
+<rect width="181.42" height="18.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="90.71" y="15" text-anchor="middle" xml:space="preserve"><tspan font-size="15" font-weight="700" fill="#FFFFFF">KLİNKER SOĞUTUCU</tspan></text>
+</g>
+<g transform="translate(1204.25 1105) rotate(0 33.25 20)">
+<path d="M0 0 L66.4999 0 L41.25 40 L25.25 40 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1230.5 1144) rotate(0 7 11)">
+<path d="M0 0 L14 22" fill="none" stroke="#1B2A3A" stroke-width="2.49995" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1299.25 1105) rotate(0 33.25 20)">
+<path d="M0 0 L66.4999 0 L41.25 40 L25.25 40 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1325.5 1144) rotate(0 7 11)">
+<path d="M0 0 L14 22" fill="none" stroke="#1B2A3A" stroke-width="2.49995" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1394.25 1105) rotate(0 33.25 20)">
+<path d="M0 0 L66.4999 0 L41.25 40 L25.25 40 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1420.5 1144) rotate(0 7 11)">
+<path d="M0 0 L14 22" fill="none" stroke="#1B2A3A" stroke-width="2.49995" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1489.25 1105) rotate(0 33.25 20)">
+<path d="M0 0 L66.4999 0 L41.25 40 L25.25 40 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1515.5 1144) rotate(0 7 11)">
+<path d="M0 0 L14 22" fill="none" stroke="#1B2A3A" stroke-width="2.49995" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1581.25 1105) rotate(0 26.25 20)">
+<path d="M0 0 L52.4999 0 L34.25 40 L18.25 40 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1600.5 1144) rotate(0 7 11)">
+<path d="M0 0 L14 22" fill="none" stroke="#1B2A3A" stroke-width="2.49995" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1656.25 1105) rotate(0 26.25 20)">
+<path d="M0 0 L52.4999 0 L34.25 40 L18.25 40 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1675.5 1144) rotate(0 7 11)">
+<path d="M0 0 L14 22" fill="none" stroke="#1B2A3A" stroke-width="2.49995" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1180 1168) rotate(0 270 7)">
+<rect width="540" height="14" rx="2.1" fill="#8C99A8" stroke="#4A5868" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1230 1162) rotate(0 95 5.24934e-05)">
+<path d="M0 0 L190 0" fill="none" stroke="#555555" stroke-width="2" stroke-linejoin="round" marker-end="url(#df1-arrow-6)"/>
+
+</g>
+<g transform="translate(1720 1025) rotate(0 20 57.5)">
+<path d="M0 0 L40 0 L40 90 L25 115 L0 115 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1725 1080) rotate(0 8 8)">
+<ellipse cx="8" cy="8" rx="8" ry="8" fill="#FFFFFF" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1744 1080) rotate(0 8 8)">
+<ellipse cx="8" cy="8" rx="8" ry="8" fill="#FFFFFF" stroke="#1F4E8A" stroke-width="1.50005" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1720.2 1005.6) rotate(0 19.8 7.5)">
+<rect width="39.6" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1700 1150) rotate(0 30 13)">
+<path d="M0 26 L60 26 L60 0" fill="none" stroke="#555555" stroke-width="2" stroke-linejoin="round" marker-end="url(#df1-arrow-6)"/>
+
+</g>
+<g transform="translate(1740 1142) rotate(0 15 41.5)">
+<path d="M0 0 L0 83 L30 83" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#df1-arrow-6)"/>
+
+</g>
+<g transform="translate(1735.2 1236.08) rotate(0 27.6837 8.12499)">
+<rect width="55.3675" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="55.3675" y="16" text-anchor="end" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#555555">Klinker</tspan></text>
+</g>
+<g transform="translate(1600 780) rotate(0 40 107.5)">
+<path d="M80 215 L80 0 L0 0" fill="none" stroke="#1F4E8A" stroke-width="19" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1600 780) rotate(0 40 107.5)">
+<path d="M80 215 L80 0 L0 0" fill="none" stroke="#5B8FD0" stroke-width="16" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1669 843) rotate(0 11 7)">
+<path d="M0 14 L22 0" fill="none" stroke="#1B2A3A" stroke-width="2.49995" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1675 915) rotate(0 5 5)">
+<path d="M0 10 L5 0 L10 10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1635 775) rotate(0 5 5)">
+<path d="M10 0 L0 5 L10 10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1530 780) rotate(0 30 5.24934e-05)">
+<path d="M60 0 L0 0" fill="none" stroke="#47A9E6" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#df1-arrow-5)"/>
+
+</g>
+<g transform="translate(1379.38 763.6) rotate(0 72.8075 7.5)">
+<rect width="145.615" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="145.615" y="16" text-anchor="end" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#1B2A3A">Soğutucu Artık Havası</tspan></text>
+</g>
+<g transform="translate(1380.58 780.55) rotate(0 72.2125 6.87501)">
+<rect width="144.425" height="13.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="144.425" y="14.6667" text-anchor="end" xml:space="preserve"><tspan font-size="14.6667" font-weight="400" fill="#5A6B80">→ soğutucu filtresi / baca</tspan></text>
+</g>
+<g transform="translate(1156 1251) rotate(0 14 14)">
+<ellipse cx="14" cy="14" rx="14" ry="14" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1162.3 1257.3) rotate(0 8.05003 7.7)">
+<path d="M0 0 L16.1001 7.70005 L0 15.4 Z" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1159.16 1283.6) rotate(0 10.84 7.5)">
+<rect width="21.68" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="10.84" y="12" text-anchor="middle" xml:space="preserve"><tspan font-size="12" font-weight="400" fill="#1B2A3A">F1</tspan></text>
+</g>
+<g transform="translate(1140 1050) rotate(0 15 99.5)">
+<path d="M30 199 L30 150 L0 150 L0 0 L18 0" fill="none" stroke="#47A9E6" stroke-width="2" stroke-linejoin="round" marker-end="url(#df1-arrow-5)"/>
+
+</g>
+<g transform="translate(1224 1251) rotate(0 14 14)">
+<ellipse cx="14" cy="14" rx="14" ry="14" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1230.3 1257.3) rotate(0 8.05003 7.7)">
+<path d="M0 0 L16.1001 7.70005 L0 15.4 Z" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1227.16 1283.6) rotate(0 10.84 7.5)">
+<rect width="21.68" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="10.84" y="12" text-anchor="middle" xml:space="preserve"><tspan font-size="12" font-weight="400" fill="#1B2A3A">F2</tspan></text>
+</g>
+<g transform="translate(1238 1107) rotate(0 5.24934e-05 71)">
+<path d="M0 142 L0 0" fill="none" stroke="#47A9E6" stroke-width="2" stroke-linejoin="round" marker-end="url(#df1-arrow-5)"/>
+
+</g>
+<g transform="translate(1319 1251) rotate(0 14 14)">
+<ellipse cx="14" cy="14" rx="14" ry="14" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1325.3 1257.3) rotate(0 8.05003 7.7)">
+<path d="M0 0 L16.1001 7.70005 L0 15.4 Z" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1322.16 1283.6) rotate(0 10.84 7.5)">
+<rect width="21.68" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="10.84" y="12" text-anchor="middle" xml:space="preserve"><tspan font-size="12" font-weight="400" fill="#1B2A3A">F3</tspan></text>
+</g>
+<g transform="translate(1333 1107) rotate(0 5.24934e-05 71)">
+<path d="M0 142 L0 0" fill="none" stroke="#47A9E6" stroke-width="2" stroke-linejoin="round" marker-end="url(#df1-arrow-5)"/>
+
+</g>
+<g transform="translate(1414 1251) rotate(0 14 14)">
+<ellipse cx="14" cy="14" rx="14" ry="14" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1420.3 1257.3) rotate(0 8.05003 7.7)">
+<path d="M0 0 L16.1001 7.70005 L0 15.4 Z" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1417.16 1283.6) rotate(0 10.84 7.5)">
+<rect width="21.68" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="10.84" y="12" text-anchor="middle" xml:space="preserve"><tspan font-size="12" font-weight="400" fill="#1B2A3A">F4</tspan></text>
+</g>
+<g transform="translate(1428 1107) rotate(0 5.24934e-05 71)">
+<path d="M0 142 L0 0" fill="none" stroke="#47A9E6" stroke-width="2" stroke-linejoin="round" marker-end="url(#df1-arrow-5)"/>
+
+</g>
+<g transform="translate(1509 1251) rotate(0 14 14)">
+<ellipse cx="14" cy="14" rx="14" ry="14" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1515.3 1257.3) rotate(0 8.05003 7.7)">
+<path d="M0 0 L16.1001 7.70005 L0 15.4 Z" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1512.16 1283.6) rotate(0 10.84 7.5)">
+<rect width="21.68" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="10.84" y="12" text-anchor="middle" xml:space="preserve"><tspan font-size="12" font-weight="400" fill="#1B2A3A">F5</tspan></text>
+</g>
+<g transform="translate(1523 1107) rotate(0 5.24934e-05 71)">
+<path d="M0 142 L0 0" fill="none" stroke="#47A9E6" stroke-width="2" stroke-linejoin="round" marker-end="url(#df1-arrow-5)"/>
+
+</g>
+<g transform="translate(1594 1251) rotate(0 14 14)">
+<ellipse cx="14" cy="14" rx="14" ry="14" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1600.3 1257.3) rotate(0 8.05003 7.7)">
+<path d="M0 0 L16.1001 7.70005 L0 15.4 Z" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1597.16 1283.6) rotate(0 10.84 7.5)">
+<rect width="21.68" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="10.84" y="12" text-anchor="middle" xml:space="preserve"><tspan font-size="12" font-weight="400" fill="#1B2A3A">F6</tspan></text>
+</g>
+<g transform="translate(1608 1107) rotate(0 5.24934e-05 71)">
+<path d="M0 142 L0 0" fill="none" stroke="#47A9E6" stroke-width="2" stroke-linejoin="round" marker-end="url(#df1-arrow-5)"/>
+
+</g>
+<g transform="translate(1669 1251) rotate(0 14 14)">
+<ellipse cx="14" cy="14" rx="14" ry="14" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1675.3 1257.3) rotate(0 8.05003 7.7)">
+<path d="M0 0 L16.1001 7.70005 L0 15.4 Z" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1672.16 1283.6) rotate(0 10.84 7.5)">
+<rect width="21.68" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="10.84" y="12" text-anchor="middle" xml:space="preserve"><tspan font-size="12" font-weight="400" fill="#1B2A3A">F7</tspan></text>
+</g>
+<g transform="translate(1683 1107) rotate(0 5.24934e-05 71)">
+<path d="M0 142 L0 0" fill="none" stroke="#47A9E6" stroke-width="2" stroke-linejoin="round" marker-end="url(#df1-arrow-5)"/>
+
+</g>
+<g transform="translate(1424.18 1306.6) rotate(0 53.7675 7.5)">
+<rect width="107.535" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="107.535" y="16" text-anchor="end" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#1B2A3A">Soğutma Fanları</tspan></text>
+</g>
+<g transform="translate(592 74) rotate(0 18 18)">
+<ellipse cx="18" cy="18" rx="18" ry="18" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(600.1 82.0999) rotate(0 10.35 9.9)">
+<path d="M0 0 L20.6999 9.90005 L0 19.8 Z" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(561.824 114.6) rotate(0 48.1763 7.5)">
+<rect width="96.3525" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="48.1763" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#1B2A3A">ID Fanı 1</tspan></text>
+<text x="48.1763" y="34.56" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#1B2A3A"> (Abgaz 1) </tspan></text>
+</g>
+<g transform="translate(628 92) rotate(0 48.5 14)">
+<path d="M0 0 L97 0 L97 28" fill="none" stroke="#1F4E8A" stroke-width="19" stroke-linejoin="round"/>
+</g>
+<g transform="translate(628 92) rotate(0 48.5 14)">
+<path d="M0 0 L97 0 L97 28" fill="none" stroke="#5B8FD0" stroke-width="16" stroke-linejoin="round"/>
+</g>
+<g transform="translate(700 110) rotate(0 37 95)">
+<rect width="74" height="190" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(700 300) rotate(0 37 15)">
+<path d="M0 0 L74 0 L50 30 L24 30 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(705.256 174.314) rotate(0 31.7437 7.5)">
+<rect width="63.4875" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="31.7437" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#FFFFFF">Soğutma</tspan></text>
+</g>
+<g transform="translate(714.96 199.6) rotate(0 22.04 7.5)">
+<rect width="44.08" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="22.04" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#FFFFFF">Kulesi</tspan></text>
+</g>
+<g transform="translate(721.68 221.457) rotate(0 15.32 7.5)">
+<rect width="30.64" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="15.32" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#FFFFFF">EF1</tspan></text>
+</g>
+<g transform="translate(774 280) rotate(0 38 5.24934e-05)">
+<path d="M0 0 L76 0" fill="none" stroke="#1F4E8A" stroke-width="17" stroke-linejoin="round"/>
+</g>
+<g transform="translate(774 280) rotate(0 38 5.24934e-05)">
+<path d="M0 0 L76 0" fill="none" stroke="#5B8FD0" stroke-width="14" stroke-linejoin="round"/>
+</g>
+<g transform="translate(807 275) rotate(0 5 5)">
+<path d="M0 0 L10 5 L0 10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(850 150) rotate(0 75 75)">
+<rect width="150" height="150" rx="0" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(870 165) rotate(0 5 50)">
+<rect width="10" height="100" rx="1.5" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(897 165) rotate(0 5 50)">
+<rect width="10" height="100" rx="1.5" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(924 165) rotate(0 5 50)">
+<rect width="10" height="100" rx="1.5" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(951 165) rotate(0 5 50)">
+<rect width="10" height="100" rx="1.5" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(978 165) rotate(0 5 50)">
+<rect width="10" height="100" rx="1.5" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(850 300) rotate(0 75 17.5)">
+<path d="M0 0 L150 0 L90 35 L60 35 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(904.203 275.65) rotate(0 20.7975 8.12499)">
+<rect width="41.595" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="20.7975" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#FFFFFF">Filtre</tspan></text>
+</g>
+<g transform="translate(1000 170) rotate(0 36 5.24934e-05)">
+<path d="M0 0 L72 0" fill="none" stroke="#1F4E8A" stroke-width="17" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1000 170) rotate(0 36 5.24934e-05)">
+<path d="M0 0 L72 0" fill="none" stroke="#5B8FD0" stroke-width="14" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1072 152) rotate(0 18 18)">
+<ellipse cx="18" cy="18" rx="18" ry="18" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1080.1 160.1) rotate(0 10.35 9.9)">
+<path d="M0 0 L20.7001 9.90005 L0 19.8 Z" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1059 192.6) rotate(0 31 7.5)">
+<rect width="62" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="31" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#1B2A3A">Filtre Fanı</tspan></text>
+</g>
+<g transform="translate(1108 170) rotate(0 26 5.24934e-05)">
+<path d="M0 0 L52 0" fill="none" stroke="#1F4E8A" stroke-width="17" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1108 170) rotate(0 26 5.24934e-05)">
+<path d="M0 0 L52 0" fill="none" stroke="#5B8FD0" stroke-width="14" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1160 95) rotate(0 20 102.5)">
+<path d="M0 205 L40 205 L34 0 L6 0 Z" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1180 62) rotate(0 5.24934e-05 15)">
+<path d="M0 30 L0 0" fill="none" stroke="#1F4E8A" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#df1-arrow-8)"/>
+</g>
+<g transform="translate(1155.57 303.079) rotate(0 26.485 8.12499)">
+<rect width="52.97" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="0" y="16" text-anchor="start" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#1B2A3A">Baca 1</tspan></text>
+</g>
+<g transform="translate(1215 125.55) rotate(0 49.9 6.87501)">
+<rect width="99.8" height="13.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(861.033 354.414) rotate(0 64.11 8.75003)">
+<rect width="128.22" height="17.5001" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="64.11" y="16" text-anchor="middle" xml:space="preserve"><tspan font-size="16" font-weight="700" fill="#1F4E8A">ATIK GAZ HATTI</tspan></text>
+</g>
+<g transform="translate(1109.71 379.428) rotate(0 265.143 100)">
+<rect width="530.286" height="200" rx="30" fill="#F5F8FC" stroke="#B9C7D8" stroke-width="1.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1356 371.75) rotate(0 27.7363 9.37501)">
+<rect width="55.4725" height="18.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1358 412) rotate(0 26 5.24934e-05)">
+<path d="M0 0 L52 0" fill="none" stroke="#1F4E8A" stroke-width="13" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1358 412) rotate(0 26 5.24934e-05)">
+<path d="M0 0 L52 0" fill="none" stroke="#5B8FD0" stroke-width="10" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1379 407) rotate(0 5 5)">
+<path d="M0 0 L10 5 L0 10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1426 404.65) rotate(0 73.0088 8.12499)">
+<rect width="146.018" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="0" y="13" text-anchor="start" xml:space="preserve"><tspan font-size="13" font-weight="400" fill="#1B2A3A">Gaz kanalı / gaz akışı</tspan></text>
+</g>
+<g transform="translate(1358 438) rotate(0 25 5.24934e-05)">
+<path d="M0 0 L50 0" fill="none" stroke="#C8832A" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#df1-arrow-1)"/>
+
+</g>
+<g transform="translate(1426 430.65) rotate(0 73.3938 8.12499)">
+<rect width="146.788" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="0" y="13" text-anchor="start" xml:space="preserve"><tspan font-size="13" font-weight="400" fill="#1B2A3A">Farin (malzeme) akışı</tspan></text>
+</g>
+<g transform="translate(1358 464) rotate(0 25 5.24934e-05)">
+<path d="M0 0 L50 0" fill="none" stroke="#47A9E6" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#df1-arrow-5)"/>
+
+</g>
+<g transform="translate(1426 456.65) rotate(0 37.3963 8.12499)">
+<rect width="74.7925" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="0" y="13" text-anchor="start" xml:space="preserve"><tspan font-size="13" font-weight="400" fill="#1B2A3A">Hava akışı</tspan></text>
+</g>
+<g transform="translate(1358 490) rotate(0 25 5.24934e-05)">
+<path d="M0 0 L50 0" fill="none" stroke="#555555" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#df1-arrow-6)"/>
+
+</g>
+<g transform="translate(1426 482.65) rotate(0 42.655 8.12499)">
+<rect width="85.31" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="0" y="13" text-anchor="start" xml:space="preserve"><tspan font-size="13" font-weight="400" fill="#1B2A3A">Klinker akışı</tspan></text>
+</g>
+<g transform="translate(1358 516) rotate(0 25 5.24934e-05)">
+<path d="M0 0 L50 0" fill="none" stroke="#D9342B" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#df1-arrow-4)"/>
+
+</g>
+<g transform="translate(1426 508.65) rotate(0 19.0475 8.12499)">
+<rect width="38.095" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="0" y="13" text-anchor="start" xml:space="preserve"><tspan font-size="13" font-weight="400" fill="#1B2A3A">Yakıt</tspan></text>
+</g>
+<g transform="translate(1374 532) rotate(0 10 10)">
+<ellipse cx="10" cy="10" rx="10" ry="10" fill="#2F6DB5" stroke="#1F4E8A" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1378.5 536.5) rotate(0 5.75003 5.5)">
+<path d="M0 0 L11.5001 5.50005 L0 11 Z" fill="#FFFFFF" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1426 534.65) rotate(0 15.5475 8.12499)">
+<rect width="31.095" height="16.25" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+<text x="0" y="13" text-anchor="start" xml:space="preserve"><tspan font-size="13" font-weight="400" fill="#1B2A3A">Fan</tspan></text>
+</g>
+<g transform="translate(1544.76 535.55) rotate(0 12.24 6.87501)">
+<rect width="24.48" height="13.75" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1584 535.6) rotate(0 94.07 7.5)">
+<rect width="188.14" height="15" rx="0" fill="none" stroke="none" stroke-width="1.33333" stroke-linejoin="round"/>
+</g>
+</svg>

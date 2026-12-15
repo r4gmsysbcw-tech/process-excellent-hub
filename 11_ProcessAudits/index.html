@@ -403,8 +403,177 @@
     const df1Tabs = [
         {
             title: "Proses Akış Şeması",
-            description: "DF1 gerçek proses akış şeması, dinamik animasyonlar ve güncel odit ölçümleri burada görüntülenecektir."
-        },
+            render() {
+                const content = document.getElementById("pageContent");
+                content.innerHTML = `
+                    <div class="audit-toolbar">
+                        <h2>Proses Akış Şeması</h2>
+                        <button type="button" id="df1FlowToggle" aria-pressed="false">
+                            Akışı başlat
+                        </button>
+                    </div>
+                    <div class="audit-split"
+                         style="grid-template-columns: minmax(0, 1fr) minmax(220px, 26%);">
+                        <div>
+                            <img id="df1FlowImage" src="./df1-proses-akis-semasi.svg"
+                                 alt="Kiln#1 ön ısıtıcı, döner fırın, klinker soğutucu ve atık gaz hattı"
+                                 style="display: block; width: 100%; height: auto;">
+                                                             <div id="df1FlowEquipment" role="group" aria-label="Ekipman seçimi"
+                                 style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
+                                <button type="button" data-equipment="tower" aria-pressed="false">Ön ısıtıcı</button>
+                                <button type="button" data-equipment="kiln" aria-pressed="true">Döner fırın</button>
+                                <button type="button" data-equipment="cooler" aria-pressed="false">Soğutucu</button>
+                                <button type="button" data-equipment="fan" aria-pressed="false">ID fanı</button>
+                            </div>
+                        </div>
+                        <section id="df1FlowDetail" class="audit-detail" aria-live="polite">
+                            <h3>Ekipman verileri</h3>
+                            <p>Quick Odit Excel</p>
+                        </section>
+                    </div>
+                `;
+
+                const toggle = content.querySelector("#df1FlowToggle");
+                const diagram = content.querySelector("#df1FlowImage");
+
+                toggle.addEventListener("click", () => {
+                    const playing = toggle.getAttribute("aria-pressed") !== "true";
+                    diagram.src = playing
+                        ? "./df1-proses-akis-semasi-animasyonlu.svg"
+                        : "./df1-proses-akis-semasi.svg";
+                    toggle.setAttribute("aria-pressed", String(playing));
+                    toggle.textContent = playing ? "Akışı durdur" : "Akışı başlat";
+                });
+                                const equipmentRows = {
+                    tower: [[35, "Üst kademe O₂"], [18, "Toplam kaçak hava"], [7, "Kaçak hava oranı"]],
+                    kiln: [[6, "Özgül ısı tüketimi (SHC)"], [22, "Fırın ısıl yükü"], [17, "Sekonder hava"]],
+                    cooler: [[23, "Toplam soğutma havası"], [24, "Reküperasyon verimi"], [39, "Sekonder hava sıcaklığı"]],
+                    fan: [[19, "Hesaplanan ID fan debisi"], [8, "ID fan SEC"], [32, "Anlık fan gücü"]]
+                };
+
+                const equipmentMenu = content.querySelector("#df1FlowEquipment");
+                const equipmentButtons = equipmentMenu.querySelectorAll("button[data-equipment]");
+                const equipmentPanel = content.querySelector("#df1FlowDetail");
+                let selectedEquipment = equipmentMenu.querySelector('[aria-pressed="true"]');
+
+                function showEquipmentValues() {
+                    equipmentPanel.replaceChildren(
+                        auditElement("h3", selectedEquipment.textContent)
+                    );
+
+                    if (!df1AuditState.sheet) {
+                        const message = df1AuditState.busy
+                            ? "Excel okunuyor…"
+                            : df1AuditState.error || "Excel dosyasını Odit Parametreleri sekmesinden seçin.";
+                        equipmentPanel.append(auditElement("p", message, "audit-source"));
+                        return;
+                    }
+
+                    const readings = auditElement("dl");
+                    equipmentRows[selectedEquipment.dataset.equipment].forEach(([row, label]) => {
+                        const item = df1AuditRow(row);
+                        const value = df1AuditValue(item.cell, row);
+                        const unit = item.unit && item.cell?.t === "n" ? " " + item.unit : "";
+
+                        readings.append(
+                            auditElement("dt", label),
+                            auditElement("dd", value + unit)
+                        );
+                    });
+                    equipmentPanel.append(readings);
+                }
+
+                equipmentButtons.forEach(button => {
+                    button.addEventListener("click", () => {
+                        selectedEquipment.setAttribute("aria-pressed", "false");
+                        selectedEquipment = button;
+                        button.setAttribute("aria-pressed", "true");
+                        showEquipmentValues();
+                    });
+                });
+
+                showEquipmentValues();
+
+                if (!df1AuditState.sheet && !df1AuditState.busy) {
+                    const request = df1AuditState.request;
+
+                    accessDF1StoredFile().catch(() => null).then(async file => {
+                        if (!equipmentPanel.isConnected) return;
+
+                        if (file && request === df1AuditState.request && !df1AuditState.sheet) {
+                            await loadDF1Audit(file);
+                        }
+
+                        if (equipmentPanel.isConnected) showEquipmentValues();
+                    });
+                }
+
+                const flowLayout = diagram.closest(".audit-split");
+                const normalColumns = flowLayout.style.gridTemplateColumns;
+
+                const expandButton = auditElement("button", "Şemayı büyüt");
+                expandButton.type = "button";
+                expandButton.setAttribute("aria-pressed", "false");
+
+                const flowActions = auditElement("div");
+                flowActions.style.display = "flex";
+                flowActions.style.gap = "8px";
+                flowActions.style.flexWrap = "wrap";
+                toggle.before(flowActions);
+                flowActions.append(toggle, expandButton);
+
+                expandButton.addEventListener("click", () => {
+                    const expanded = expandButton.getAttribute("aria-pressed") !== "true";
+
+                    expandButton.setAttribute("aria-pressed", String(expanded));
+                    expandButton.textContent = expanded ? "Normal görünüme dön" : "Şemayı büyüt";
+                    equipmentPanel.hidden = expanded;
+                    flowLayout.style.gridTemplateColumns = expanded
+                        ? "minmax(0, 1fr)"
+                        : normalColumns;
+                });
+
+                const diagramStage = auditElement("div");
+                diagramStage.style.position = "relative";
+                diagram.before(diagramStage);
+                diagramStage.append(diagram);
+
+                // The coordinates use the viewBox shared by both DF1 SVG files.
+                const drawing = { x: 10, y: 65, width: 1800, height: 1270 };
+                const equipmentAreas = [
+                    ["tower", 65, 148, 410, 725],
+                    ["kiln", 235, 886, 930, 218],
+                    ["cooler", 1165, 995, 625, 327],
+                    ["fan", 552, 65, 116, 92]
+                ];
+
+                equipmentAreas.forEach(([key, x, y, width, height]) => {
+                    const choice = equipmentMenu.querySelector(`[data-equipment="${key}"]`);
+                    const label = choice.textContent.trim();
+                    const hotspot = auditElement("button");
+                    hotspot.type = "button";
+                    hotspot.title = label;
+                    hotspot.setAttribute("aria-label", "Şemadan seç: " + label);
+                    hotspot.setAttribute("aria-controls", equipmentPanel.id);
+                    Object.assign(hotspot.style, {
+                        position: "absolute",
+                        left: `${(x - drawing.x) / drawing.width * 100}%`,
+                        top: `${(y - drawing.y) / drawing.height * 100}%`,
+                        width: `${width / drawing.width * 100}%`,
+                        height: `${height / drawing.height * 100}%`,
+                        padding: "0",
+                        border: "0",
+                        background: "transparent",
+                        cursor: "pointer"
+                    });
+                    hotspot.addEventListener("click", () => {
+                        if (equipmentPanel.hidden) expandButton.click();
+                        choice.click();
+                    });
+                    diagramStage.append(hotspot);
+                });
+            }
+                },
         {
             title: "Odit Parametreleri",
             render: renderDF1AuditParameters,
