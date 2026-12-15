@@ -337,6 +337,41 @@
                 overflow-y: auto;
             }
         }
+
+        .df1-cooler-status { margin: 0 0 12px; color: #526579; font-size: 13px; }
+        .df1-cooler-stage { position: relative; container-type: inline-size; background: white; }
+        .df1-cooler-stage > img { display: block; width: 100%; height: auto; clip-path: url(#df1CoolerImageClip); }
+        .df1-cooler-mask { position: absolute; }
+        .df1-cooler-overlay { position: absolute; inset: 0; }
+        .df1-cooler-box {
+            position: absolute;
+            margin: 0;
+            overflow: hidden;
+            background: white;
+            color: #24364b;
+            border: 1px solid #394c5d;
+        }
+        .df1-cooler-box table { border-collapse: collapse; width: 100%; font-size: 1.2cqw; line-height: 1.16; }
+        .df1-cooler-box caption {
+            padding: .22cqw .35cqw;
+            background: #e9f0f7;
+            font-weight: bold;
+            text-align: center;
+        }
+        .df1-cooler-box tbody th, .df1-cooler-box tbody td {
+            padding: .17cqw .38cqw;
+            border-top: 1px solid #526677;
+        }
+        .df1-cooler-box tbody tr > * + * { border-left: 1px solid #526677; }
+        .df1-cooler-box tbody td:first-child { width: 38%; }
+        .df1-cooler-box tbody td:first-child + td { text-align: left; }
+        .df1-cooler-box tbody th { text-align: left; font-weight: normal; }
+        .df1-cooler-box tbody td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .df1-cooler-box .df1-cooler-highlight td:first-of-type { background: #fff4b8; }
+        .df1-cooler-box .df1-cooler-highlight td { font-weight: bold; }
+        .df1-cooler-box.is-heat table { font-size: 1.11cqw; line-height: 1.08; }
+        .df1-cooler-box.is-heat tbody th, .df1-cooler-box.is-heat tbody td { padding-block: .10cqw; }
+        .df1-cooler-note { position: absolute; margin: 0; color: #24364b; font-size: 1.05cqw; line-height: 1.2; background: white; }
     </style>
 </head>
 
@@ -581,7 +616,7 @@
         },
         {
             title: "Soğutucu Balansı",
-            description: "Soğutucu balans çizimi ve ilgili proses ölçümleri burada görüntülenecektir."
+            render: renderDF1CoolerBalance
         },
         {
             title: "Detaylı Soğutucu Balansı",
@@ -845,7 +880,12 @@
                 throw new Error("Bu dosyada beklenen DF1 Kiln 1 flow tablosu bulunamadı.");
             }
             if (request !== df1AuditState.request) return;
-            Object.assign(df1AuditState, { sheet, filename: file.name, selected: 6 });
+            Object.assign(df1AuditState, {
+                sheet,
+                coolerSheet: workbook.Sheets["cooler balance flow"] ?? null,
+                filename: file.name,
+                selected: 6
+            });
                         try {
                 await accessDF1StoredFile(file, request);
             } catch {
@@ -867,9 +907,208 @@
     }
 
     function renderDF1AuditIfOpen() {
-        if (activeUnit === 1 && df1Tabs[activeTab]?.render === renderDF1AuditParameters) {
-            renderDF1AuditParameters();
+        const render = df1Tabs[activeTab]?.render;
+        if (activeUnit === 1 && (render === renderDF1AuditParameters || render === renderDF1CoolerBalance)) {
+            render();
         }
+    }
+
+
+    function restoreDF1Audit() {
+        if (df1AuditState.restoreStarted || df1AuditState.sheet || df1AuditState.busy) return;
+        df1AuditState.restoreStarted = true;
+        const request = df1AuditState.request;
+
+        accessDF1StoredFile()
+            .catch(() => null)
+            .then(file => {
+                if (file && request === df1AuditState.request && !df1AuditState.sheet) {
+                    return loadDF1Audit(file);
+                }
+            });
+    }
+
+    function renderDF1CoolerBalance() {
+        restoreDF1Audit();
+        const content = document.getElementById("pageContent");
+        const cooler = df1AuditState.coolerSheet;
+        const status = df1AuditState.busy
+            ? "Excel okunuyor…"
+            : cooler
+                ? "Gösterilen dosya · " + df1AuditState.filename
+                : df1AuditState.error || (df1AuditState.sheet
+                    ? "Bu Excel dosyasında cooler balance flow sayfası bulunamadı."
+                    : "Quick Odit Excel dosyasını Odit Parametreleri sekmesinden seçin.");
+
+        content.innerHTML = '<h2>Soğutucu Balansı</h2>';
+        content.append(auditElement("p", status, "df1-cooler-status"));
+
+        const stage = auditElement("div", null, "df1-cooler-stage");
+        const graphic = auditElement("img");
+        graphic.src = "./df1-sogutucu-balansi-excel.png";
+        graphic.alt = "Kiln#1 soğutucu, döner fırın ve hava kanalları";
+        graphic.width = 2263;
+        graphic.height = 1353;
+        const overlay = auditElement("div", null, "df1-cooler-overlay");
+        const holes = [];
+        const percent = (value, total) => value / total * 100 + "%";
+
+        function hideImageArea([x, y, width, height]) {
+            holes.push(
+                "M" + x / 2263 + " " + y / 1353 + "H" + (x + width) / 2263
+                + "V" + (y + height) / 1353 + "H" + x / 2263 + "Z"
+            );
+        }
+
+        function place(element, bounds) {
+            const [x, y, width, height] = bounds;
+            Object.assign(element.style, {
+                left: percent(x, 2263),
+                top: percent(y, 1353),
+                width: percent(width, 2263),
+                minHeight: percent(height, 1353)
+            });
+            hideImageArea(bounds);
+            overlay.append(element);
+        }
+
+        function value(address, digits, factor = 1, prefix = "") {
+            const cell = cooler?.[address];
+            if (digits == null) return df1AuditText(cell) || "—";
+            if (cell?.t !== "n" || !Number.isFinite(cell.v)) return "—";
+
+            return prefix + new Intl.NumberFormat("tr-TR", {
+                minimumFractionDigits: digits,
+                maximumFractionDigits: digits
+            }).format(cell.v * factor);
+        }
+
+        function addTable(title, bounds, rows, { compact } = {}) {
+            const box = auditElement("section", null, "df1-cooler-box");
+            if (compact) box.classList.add("is-heat");
+            const table = auditElement("table");
+            table.setAttribute("aria-label", title);
+
+            table.createCaption().textContent = title;
+
+            const body = table.createTBody();
+            rows.forEach(({ label, values, highlight }) => {
+                const row = body.insertRow();
+                if (highlight) row.classList.add("df1-cooler-highlight");
+                if (label) {
+                    const cell = auditElement("th", label);
+                    cell.scope = "row";
+                    row.append(cell);
+                }
+                values.forEach(text => { row.insertCell().textContent = text; });
+            });
+            box.append(table);
+            place(box, bounds);
+        }
+
+        function stream(title, bounds, rows) {
+            addTable(title, bounds, rows.map(([address, unit, digits, highlight, factor, prefix]) => ({
+                values: [value(address, digits, factor, prefix), unit],
+                highlight
+            })));
+        }
+
+        const normalHeat = "kcal/kg klinker · Ref. 0 °C";
+        const ambientHeat = "kcal/kg klinker · Ref. ortam";
+        const airUnit = "Nm³/kg klinker";
+        const clinkerUnit = "kg/kg klinker";
+
+        addTable("Tesis ve ortam", [0, 0, 844, 242], [
+            { label: "Tesis", values: [value("D2")] },
+            { label: "Rakım", values: [value("D4", 0) + " m"] },
+            { label: "Barometrik basınç", values: [value("D6", 2) + " mmHg"] },
+            { label: "Ortam basıncı", values: [value("D8", 2) + " mbar"] }
+        ]);
+
+        hideImageArea([844, 169, 443, 109]);
+
+        stream("Soğutma Egzoz Havası", [230, 313, 430, 195], [
+            ["D12", airUnit, 3],
+            ["D13", "°C", 0],
+            ["D14", normalHeat, 1],
+            ["D15", ambientHeat, 1]
+        ]);
+        stream("WHR Havası", [844, 313, 443, 195], [
+            ["G12", airUnit, 3, true],
+            ["G13", "°C", 0, true],
+            ["G14", normalHeat, 1],
+            ["G15", ambientHeat, 1]
+        ]);
+        stream("Sekonder Hava + Toz", [1658, 235, 509, 161], [
+            ["K10", airUnit, 3, true],
+            ["K11", "°C", 1, true],
+            ["K12", normalHeat, 1]
+        ]);
+        stream("Klinker Girişi", [1658, 594, 509, 212], [
+            ["K20", clinkerUnit, 3],
+            ["K21", "°C", 0],
+            ["K22", "Toz sirkülasyonu", 1, false, 100, "%"],
+            ["K23", normalHeat, 1]
+        ]);
+        stream("Radyasyon", [1658, 836, 509, 119], [
+            ["K26", normalHeat, 1],
+            ["K27", ambientHeat, 1]
+        ]);
+        stream("Klinker Çıkışı", [0, 836, 449, 198], [
+            ["C26", clinkerUnit, 2],
+            ["C27", "°C", 0, true],
+            ["C28", normalHeat, 1],
+            ["C29", ambientHeat, 1]
+        ]);
+        stream("Soğutma Havası", [844, 949, 443, 187], [
+            ["G29", airUnit, 2, true],
+            ["G30", "°C", 1],
+            ["G31", "kcal/kg klinker", 2],
+            ["G32", "kcal/kg klinker", 2]
+        ]);
+
+        addTable("Soğutucu Isı Kaybı ve Verim", [444, 1166, 843, 127], [
+            { label: "VDZ kaybı · Ref. ortam", values: [value("H35", 2) + " kcal/kg klinker"], highlight: true },
+            { label: "VDZ verimi", values: [value("H36", 1, 100, "%")], highlight: true }
+        ]);
+
+        addTable("0 °C’de Isı Dengesi · kcal/kg klinker", [1469, 986, 699, 367], [
+            ["L30", "Giren · klinker + toz"],
+            ["L31", "Giren · soğutma havası + fan enerjisi"],
+            ["L32", "Toplam giren ısı", true],
+            ["L33", "Çıkan · sekonder hava + toz"],
+            ["L34", "Çıkan · WHR havası + toz"],
+            ["L35", "Çıkan · egzoz havası"],
+            ["L36", "Çıkan · klinker"],
+            ["L37", "Çıkan · radyasyon"],
+            ["L38", "Toplam çıkan ısı", true]
+        ].map(([address, label, highlight]) => ({
+            label, values: [value(address, 2)], highlight
+        })), { compact: true });
+
+        place(auditElement("p", value("D17", 2) + " kWh", "df1-cooler-note"), [360, 559, 201, 37]);
+        place(auditElement("p", value("G17", 2) + " kWh", "df1-cooler-note"), [990, 559, 170, 37]);
+        place(auditElement("p", value("C35"), "df1-cooler-note"), [0, 1217, 444, 32]);
+        place(auditElement("p", value("C36"), "df1-cooler-note"), [0, 1252, 444, 33]);
+        holes.push("M0.263 0.763H0.372V0.842H0.263Z");
+
+        const svgNamespace = "http://www.w3.org/2000/svg";
+        const mask = document.createElementNS(svgNamespace, "svg");
+        mask.setAttribute("aria-hidden", "true");
+        mask.setAttribute("width", "0");
+        mask.setAttribute("height", "0");
+        mask.classList.add("df1-cooler-mask");
+        const clip = document.createElementNS(svgNamespace, "clipPath");
+        clip.id = "df1CoolerImageClip";
+        clip.setAttribute("clipPathUnits", "objectBoundingBox");
+        const cutouts = document.createElementNS(svgNamespace, "path");
+        cutouts.setAttribute("clip-rule", "evenodd");
+        cutouts.setAttribute("d", "M0 0H1V1H0Z " + holes.join(" "));
+        clip.append(cutouts);
+        mask.append(clip);
+
+        stage.append(mask, graphic, overlay);
+        content.append(stage);
     }
 
     function df1AuditText(cell) {
@@ -970,18 +1209,7 @@
     }
 
     function renderDF1AuditParameters() {
-                if (!df1AuditState.restoreStarted) {
-            df1AuditState.restoreStarted = true;
-            const request = df1AuditState.request;
-
-            accessDF1StoredFile()
-                .catch(() => null)
-                .then(file => {
-                    if (file && request === df1AuditState.request && !df1AuditState.sheet) {
-                        return loadDF1Audit(file);
-                    }
-                });
-        }
+        restoreDF1Audit();
         const content = document.getElementById("pageContent");
         const toolbar = auditElement("div", null, "audit-toolbar");
         const heading = auditElement("div");
