@@ -340,6 +340,9 @@
 
         .df1-cooler-status { margin: 0 0 12px; color: #526579; font-size: 13px; }
         .df1-cooler-stage { position: relative; container-type: inline-size; background: white; }
+        @media (min-width: 1041px) {
+            .df1-cooler-stage { width: min(calc(74% - 18px), 1050px); }
+        }
         .df1-cooler-stage > img { display: block; width: 100%; height: auto; clip-path: url(#df1CoolerImageClip); }
         .df1-cooler-mask { position: absolute; }
         .df1-cooler-overlay { position: absolute; inset: 0; }
@@ -372,6 +375,86 @@
         .df1-cooler-box.is-heat table { font-size: 1.11cqw; line-height: 1.08; }
         .df1-cooler-box.is-heat tbody th, .df1-cooler-box.is-heat tbody td { padding-block: .10cqw; }
         .df1-cooler-note { position: absolute; margin: 0; color: #24364b; font-size: 1.05cqw; line-height: 1.2; background: white; }
+                .df1-detail-scroll { overflow-x: auto; }
+
+        .df1-detail-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+            gap: 12px;
+            min-width: 960px;
+            align-items: start;
+            color: #141414;
+            font-size: 13px;
+        }
+
+        .df1-detail-grid table {
+            width: 100%;
+            border: 2px solid #222;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .df1-detail-grid th, .df1-detail-grid td {
+            border: 1px solid #333;
+            padding: 4px 5px;
+            line-height: 1.25;
+        }
+
+        .df1-detail-grid th { text-align: left; }
+        .df1-detail-grid td { text-align: center; font-variant-numeric: tabular-nums; }
+        .df1-detail-grid .detail-context td { border: 0; text-align: left; }
+        .df1-detail-grid .detail-plant { color: #c21b20; }
+        .df1-detail-grid .detail-input, .df1-detail-grid .detail-output { margin-top: 10px; }
+        .df1-detail-grid .detail-streams thead th { text-align: center; }
+        .df1-detail-grid .detail-streams thead th:first-child { text-align: left; }
+     .df1-detail-grid .detail-streams { table-layout: fixed; }
+     .df1-detail-grid .detail-streams .detail-flow-name { width: 29%; }
+     .df1-detail-grid .detail-streams tbody th { font-weight: normal; }
+        .df1-detail-grid .detail-streams tbody td { white-space: nowrap; }
+
+        .df1-detail-grid .detail-streams .detail-total td:nth-child(6),
+        .df1-detail-grid .detail-streams .detail-total td:last-child {
+            background: #d9d9d9;
+            font-weight: bold;
+        }
+
+        .df1-detail-grid .detail-zero { color: #595959; }
+        .df1-detail-grid .detail-gray { background: #efefef; }
+        .df1-detail-grid .detail-green { background: #e0eed5; }
+        .df1-detail-grid .detail-yellow { background: #fffdbb; }
+        .df1-detail-grid .detail-result {
+            background: #ff0;
+            font-size: 17px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .df1-detail-grid .detail-metric { font-size: 17px; }
+        .df1-detail-grid .detail-note { margin: 6px 0 12px; font-size: 12px; }
+
+        .df1-detail-grid .detail-result button {
+            width: 100%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .df1-detail-grid .detail-result button[aria-pressed="true"] {
+            outline: 2px solid #234b72;
+            outline-offset: 2px;
+        }
+
+        .df1-detail-grid td.detail-formula-source {
+            box-shadow: inset 0 0 0 2px #2368a2;
+        }
+
+        .df1-detail-grid .detail-formula {
+            padding: 8px;
+            background: #edf4fa;
+            overflow-wrap: anywhere;
+        }
     </style>
 </head>
 
@@ -620,7 +703,7 @@
         },
         {
             title: "Detaylı Soğutucu Balansı",
-            description: "Soğutucuya ait detaylı teknik hesaplamalar ve balans sonuçları burada görüntülenecektir."
+            render: renderDF1CoolerDetail
         },
         {
             title: "Aksiyon Planı",
@@ -874,7 +957,7 @@
 
         try {
             const [reader, buffer] = await Promise.all([readDF1ExcelLibrary(), file.arrayBuffer()]);
-            const workbook = reader.read(buffer, { type: "array", cellFormula: true, cellText: false });
+            const workbook = reader.read(buffer, { type: "array", cellFormula: true, cellText: true });
             const sheet = workbook.Sheets["Kiln 1 flow"];
             if (!sheet || sheet.C6?.v !== "SHC" || sheet.C8?.v !== "ID fan SEC") {
                 throw new Error("Bu dosyada beklenen DF1 Kiln 1 flow tablosu bulunamadı.");
@@ -883,10 +966,10 @@
             Object.assign(df1AuditState, {
                 sheet,
                 coolerSheet: workbook.Sheets["cooler balance flow"] ?? null,
+                coolerDetailSheet: workbook.Sheets["Cooler balance detail"] ?? null,
                 filename: file.name,
                 selected: 6
-            });
-                        try {
+            });                        try {
                 await accessDF1StoredFile(file, request);
             } catch {
                 if (request === df1AuditState.request) {
@@ -908,7 +991,11 @@
 
     function renderDF1AuditIfOpen() {
         const render = df1Tabs[activeTab]?.render;
-        if (activeUnit === 1 && (render === renderDF1AuditParameters || render === renderDF1CoolerBalance)) {
+        if (activeUnit === 1 && (
+            render === renderDF1AuditParameters ||
+            render === renderDF1CoolerBalance ||
+            render === renderDF1CoolerDetail
+        )) {
             render();
         }
     }
@@ -926,6 +1013,166 @@
                     return loadDF1Audit(file);
                 }
             });
+    }
+    function renderDF1CoolerDetail() {
+        restoreDF1Audit();
+        const content = document.getElementById("pageContent");
+        const detail = df1AuditState.coolerDetailSheet;
+        const title = "Detaylı Soğutucu Balansı";
+        const status = df1AuditState.busy
+            ? "Excel okunuyor…"
+            : detail
+                ? "Gösterilen dosya · " + df1AuditState.filename
+                : df1AuditState.error || (df1AuditState.sheet
+                    ? "Bu Excel dosyasında Cooler balance detail sayfası bulunamadı."
+                    : "Quick Odit Excel dosyasını Odit Parametreleri sekmesinden seçin.");
+
+     content.replaceChildren(
+         auditElement("h2", title),
+         auditElement("p", status, "df1-cooler-status")
+     );
+             if (!detail) return;
+
+        function show(address) {
+            const cell = detail[address];
+            if (cell?.v == null) return "";
+            return String(cell.w ?? cell.v).replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        function cellClass(column, row, direction) {
+            if (direction === "input") {
+                return column === "E" && row === 14 ? "detail-gray" : "";
+            }
+            if (column === "J" && row >= 21 && row <= 23) return "detail-green";
+            if (column === "J" && row >= 29 && row <= 32) return "detail-yellow";
+            if (["E", "F"].includes(column) && [21, 22, 29, 30, 31, 32].includes(row)) {
+                return "detail-gray";
+            }
+            return "";
+        }
+
+        function flowTable(start, end, heading, direction) {
+         const columns = ["D", "E", "F", "G", "H", "J"];
+            const units = columns.map(column => `<th scope="col">${show(column + (heading + 1))}</th>`).join("");
+            const rows = [];
+
+            for (let row = start; row <= end; row++) {
+                const muted = direction === "output" && row >= 23 && row <= 28;
+                const rowClass = row === end ? "detail-total" : muted ? "detail-zero" : "";
+                const cells = columns.map(column =>
+                    `<td data-excel-cell="${column + row}" class="${cellClass(column, row, direction)}">${show(column + row)}</td>`
+                ).join("");
+                rows.push(`<tr class="${rowClass}"><th scope="row">${show("C" + row)}</th>${cells}</tr>`);
+            }
+
+            return `
+                <table class="detail-streams detail-${direction}" aria-label="${show("C" + heading)}">
+                                     <colgroup><col class="detail-flow-name"><col span="6"></colgroup>
+                    <thead>
+                        <tr>
+                            <th scope="col">${show("C" + heading)}</th>
+                            <th scope="colgroup" colspan="2">${show("D" + heading)}</th>
+                            <th scope="col">${show("F" + heading)}</th>
+                            <th scope="col">${show("G" + heading)}</th>
+                            <th scope="colgroup" colspan="2">${show("H" + heading)}</th>
+                        </tr>
+                        <tr><td></td>${units}</tr>
+                    </thead>
+                    <tbody>${rows.join("")}</tbody>
+                </table>`;
+        }
+
+        const scroll = auditElement("div", null, "df1-detail-scroll");
+        scroll.tabIndex = 0;
+        scroll.setAttribute("aria-label", title);
+        scroll.innerHTML = `
+            <div class="df1-detail-grid">
+                <div>
+                    <table class="detail-context" aria-label="Tesis ve kapasite">
+                        <tbody>
+                            <tr><td><strong>${show("C3")}</strong></td><td class="detail-plant">${show("D3")}</td><td>${show("I3")} ${show("J3")}</td></tr>
+                            <tr><td><strong>${show("C5")}</strong></td><td>${show("D5")}</td><td></td></tr>
+                            <tr><td><strong>${show("C7")}</strong></td><td>${show("D7")} ${show("E7")}</td><td><strong>${show("G7")}</strong> ${show("H7")} ${show("I7")}</td></tr>
+                            <tr><td><strong>${show("C8")}</strong></td><td></td><td>${show("H8")} ${show("I8")}</td></tr>
+                            <tr><td><strong>${show("C9")}</strong></td><td>${show("D9")} ${show("E9")} ${show("F9")}</td><td>${show("H9")} ${show("I9")}</td></tr>
+                        </tbody>
+                    </table>
+                    ${flowTable(12, 17, 10, "input")}
+                    ${flowTable(21, 35, 19, "output")}
+                </div>
+                <div>
+                    <table aria-label="Soğutucu ısı kaybı">
+                        <tbody>
+                            <tr><th class="detail-metric" colspan="2">${show("L3")}</th></tr>
+                            <tr><th scope="row">${show("L4")}</th><td class="detail-result" data-excel-cell="M4"><button type="button" aria-pressed="false">${show("M4")}</button></td></tr>
+                            <tr><td colspan="2">${show("L5")}</td></tr>
+                            <tr><th scope="row">${show("L6")}</th><td class="detail-result" data-excel-cell="M6"><button type="button" aria-pressed="false">${show("M6")}</button></td></tr>
+                        </tbody>
+                    </table>
+                    <p class="detail-note">${show("N4")}</p>
+                    <table aria-label="Soğutucu verimi">
+                        <tbody>
+                            <tr><th class="detail-metric" colspan="2">${show("L7")}</th></tr>
+                            <tr><th colspan="2">${show("L10")}</th></tr>
+                            <tr><th scope="row">${show("L11")}</th><td class="detail-result" data-excel-cell="M11"><button type="button" aria-pressed="false">${show("M11")}</button></td></tr>
+                            <tr><th scope="row">${show("L12")}</th><td>${show("M12")}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>`;
+        const formulaNote = auditElement("p", "", "detail-note detail-formula");
+        formulaNote.setAttribute("role", "status");
+        formulaNote.hidden = true;
+        scroll.querySelector(".df1-detail-grid").lastElementChild.append(formulaNote);
+
+        const resultButtons = scroll.querySelectorAll(".detail-result button");
+        const sourceCells = scroll.querySelectorAll("td[data-excel-cell]");
+
+        function columnNumber(column) {
+            return [...column].reduce((number, letter) => number * 26 + letter.charCodeAt(0) - 64, 0);
+        }
+
+        resultButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                const showFormula = button.getAttribute("aria-pressed") !== "true";
+                resultButtons.forEach(result => result.setAttribute("aria-pressed", "false"));
+                sourceCells.forEach(cell => cell.classList.remove("detail-formula-source"));
+                formulaNote.hidden = !showFormula;
+                if (!showFormula) return;
+
+                button.setAttribute("aria-pressed", "true");
+                const address = button.closest("td").dataset.excelCell;
+                const formula = (detail[address]?.f ?? "").replace(/^=/, "");
+                formulaNote.textContent = formula
+                    ? "Excel formülü · =" + formula
+                    : "Bu hücre için Excel formülü bulunamadı.";
+
+                const references = [...formula.toUpperCase().replace(/"[^"]*"/g, "").matchAll(
+                    /(?:('(?:[^']|'')+'|[A-Z_][A-Z0-9_.]*)!)?(?<![A-Z0-9_.])\$?([A-Z]{1,3})\$?([1-9]\d*)(?::\$?([A-Z]{1,3})\$?([1-9]\d*))?(?![A-Z0-9_.!(])/g
+                )].filter(([, sheet]) => !sheet || sheet === "'COOLER BALANCE DETAIL'");
+
+                sourceCells.forEach(cell => {
+                    const [, column, row] = cell.dataset.excelCell.match(/^([A-Z]+)(\d+)$/);
+                    const columnIndex = columnNumber(column);
+                    const isSource = references.some(([, , firstColumn, firstRow, lastColumn, lastRow]) => {
+                        const start = columnNumber(firstColumn);
+                        const end = columnNumber(lastColumn ?? firstColumn);
+                        return columnIndex >= Math.min(start, end) && columnIndex <= Math.max(start, end)
+                            && Number(row) >= Math.min(firstRow, lastRow ?? firstRow)
+                            && Number(row) <= Math.max(firstRow, lastRow ?? firstRow);
+                    });
+                    cell.classList.toggle("detail-formula-source", isSource);
+                });
+            });
+        });
+
+        content.append(scroll);
     }
 
     function renderDF1CoolerBalance() {
