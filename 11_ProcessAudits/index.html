@@ -455,7 +455,41 @@
             background: #edf4fa;
             overflow-wrap: anywhere;
         }
-    </style>
+        .df1-action-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 22px; }
+        .df1-action-list { min-width: 0; }
+        .df1-action-table tbody tr { cursor: pointer; }
+        .df1-action-table tbody tr:hover { background: #f2f7fb; }
+        .df1-action-table tbody tr:has(.df1-action-select[aria-pressed="true"]) { background: #e8f2fb; }
+        .df1-action-table .df1-action-select { width: 100%; padding: 0; border: 0; color: inherit; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+        .df1-action-select[aria-pressed="true"] { font-weight: bold; }
+        .df1-action-select:focus-visible { outline: 2px solid #325f87; outline-offset: 3px; }
+        .df1-action-panel { padding: 15px; border: 1px solid #d9e6f0; border-radius: 7px; background: #f5f9fd; overflow-wrap: anywhere; }
+        .df1-action-panel h3 { margin: 4px 0 10px; }
+        .df1-action-panel h4 { margin: 14px 0 4px; }
+        .df1-action-panel p { margin: 0; white-space: pre-line; }
+        .df1-action-panel .df1-action-meta { color: #526579; font-size: 13px; }
+        .df1-action-panel dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; margin: 0; font-size: 13px; }
+        .df1-action-panel dd { margin: 0; text-align: right; }
+        .df1-action-panel details { margin-top: 14px; padding-top: 8px; border-top: 1px solid #d9e6f0; }
+        .df1-action-panel summary { cursor: pointer; color: #234b72; font-weight: bold; }
+        @media (max-width: 1150px) {
+            .df1-action-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+        .df1-action-list h3 { margin: 0 0 12px; }
+        .df1-action-scroll { overflow-x: auto; }
+        .df1-action-table { width: 100%; min-width: 550px; border-collapse: collapse; font-size: 14px; }
+        .df1-action-table th, .df1-action-table td { padding: 9px 10px; border-bottom: 1px solid #dbe5ef; }
+        .df1-action-table thead th { background: #e8eff6; text-align: left; vertical-align: top; }
+        .df1-action-table thead th:nth-child(n+3), .df1-action-table td:nth-child(n+3) { text-align: right; }
+        .df1-action-table tbody th { width: 48%; text-align: left; font-weight: normal; }
+        .df1-action-table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .df1-action-table tfoot { background: #e8eff6; font-weight: bold; }
+        .df1-action-table tfoot th { text-align: left; }
+        .df1-action-table tfoot td { text-align: right; }
+        .df1-action-table small { display: block; margin-top: 3px; color: #526579; font-size: 12px; font-weight: normal; }
+        .df1-action-table .df1-action-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+        .df1-action-table small.df1-action-summary { -webkit-line-clamp: 1; line-clamp: 1; }
+            </style>
 </head>
 
 <body>
@@ -707,7 +741,7 @@
         },
         {
             title: "Aksiyon Planı",
-            description: "Odit sonucunda belirlenen iyileştirme faaliyetleri ve aksiyon durumları burada görüntülenecektir."
+            render: renderDF1ActionPlan
         },
         {
             title: "Odit Geçmişi",
@@ -967,6 +1001,7 @@
                 sheet,
                 coolerSheet: workbook.Sheets["cooler balance flow"] ?? null,
                 coolerDetailSheet: workbook.Sheets["Cooler balance detail"] ?? null,
+                actionPlanSheet: workbook.Sheets["Action Plan"] ?? null,
                 filename: file.name,
                 selected: 6
             });                        try {
@@ -994,7 +1029,8 @@
         if (activeUnit === 1 && (
             render === renderDF1AuditParameters ||
             render === renderDF1CoolerBalance ||
-            render === renderDF1CoolerDetail
+            render === renderDF1CoolerDetail ||
+            render === renderDF1ActionPlan
         )) {
             render();
         }
@@ -1014,6 +1050,201 @@
                 }
             });
     }
+
+    function renderDF1ActionPlan() {
+        restoreDF1Audit();
+        const content = document.getElementById("pageContent");
+        const plan = df1AuditState.actionPlanSheet;
+        const status = df1AuditState.busy
+            ? "Excel okunuyor…"
+            : plan
+                ? "Gösterilen dosya · " + df1AuditState.filename
+                : df1AuditState.error || (df1AuditState.sheet
+                    ? "Bu Excel dosyasında Action Plan sayfası bulunamadı."
+                    : "Quick Odit Excel dosyasını Odit Parametreleri sekmesinden seçin.");
+
+        content.replaceChildren(
+            auditElement("h2", "Aksiyon Planı"),
+            auditElement("p", status, "df1-cooler-status")
+        );
+        if (df1AuditState.busy || !plan) return;
+
+        const value = plan.H10?.v;
+        const total = Number.isFinite(value)
+            ? new Intl.NumberFormat("tr-TR", {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1
+            }).format(value) + " kcal/kgck"
+            : "Excel’de sayısal değer bulunamadı";
+
+        content.append(auditElement("p", "Toplam SHC kazancı (soğutucu hariç) · " + total));
+
+        const rows = [...new Set(Object.keys(plan).flatMap(address => {
+            const match = /^[DJ]([3-9]|[1-9]\d+)$/.exec(address);
+            return match ? [Number(match[1])] : [];
+        }))].sort((first, second) => first - second).flatMap(row => {
+            const issue = df1AuditText(plan["D" + row]).replace(/\s+/g, " ");
+            const action = df1AuditText(plan["J" + row]).replace(/\s+/g, " ");
+            return issue || action ? [{ row, title: issue || action, action }] : [];
+        });
+
+        const list = auditElement("section", null, "df1-action-list");
+        const listHeading = auditElement("h3", "Döner Fırın 1 · " + rows.length + " aksiyon");
+        list.append(listHeading);
+        if (!rows.length) {
+            list.append(auditElement("p", "Excel’de gösterilecek aksiyon bulunamadı."));
+            content.append(list);
+            return;
+        }
+
+        const grid = auditElement("div", null, "df1-action-grid");
+        const panel = auditElement("aside", null, "df1-action-panel");
+        panel.id = "df1-action-panel";
+        panel.setAttribute("aria-labelledby", "df1-action-detail-title");
+        grid.append(list, panel);
+        content.append(grid);
+
+        const scroll = auditElement("div", null, "df1-action-scroll");
+        const table = auditElement("table", null, "df1-action-table");
+        table.setAttribute("aria-label", "Döner Fırın 1 aksiyonları");
+
+        const headings = [
+            ["Aksiyon / tespit", ""],
+            ["Önem", ""],
+            ["SHC kazancı", "kcal/kgck"],
+            ["Elektrik kazancı", "kWh/t ck"],
+            ["Tamamlanma", "%"]
+        ];
+        const header = table.createTHead().insertRow();
+        headings.forEach(([label, unit]) => {
+            const cell = auditElement("th", label);
+            cell.scope = "col";
+            if (unit) cell.append(auditElement("small", unit));
+            header.append(cell);
+        });
+
+        const formatNumber = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        const formatPercent = new Intl.NumberFormat("tr-TR", {
+            style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1
+        });
+
+        function formatCell(address, formatter) {
+            const cell = plan[address];
+            return cell?.t === "n" && Number.isFinite(cell.v) ? formatter.format(cell.v) : "—";
+        }
+
+        const titleCounts = new Map();
+        rows.forEach(({ title }) => titleCounts.set(title, (titleCounts.get(title) ?? 0) + 1));
+
+        let selectedButton;
+
+        function selectAction(button, row, title) {
+            if (selectedButton === button) return;
+            selectedButton?.setAttribute("aria-pressed", "false");
+            button.setAttribute("aria-pressed", "true");
+            selectedButton = button;
+
+            const unit = df1AuditText(plan["C" + row]) || df1AuditText(plan.B3);
+            const heading = auditElement("h3", title);
+            heading.id = "df1-action-detail-title";
+            const meta = [df1AuditText(plan["Q" + row]), df1AuditText(plan["P" + row])].filter(Boolean).join(" · ");
+            panel.replaceChildren(auditElement("p", unit, "df1-action-meta"), heading);
+            if (meta) panel.append(auditElement("p", meta, "df1-action-meta"));
+
+            [
+                ["Kök neden", "E"],
+                ["Proses etkisi", "F"],
+                ["Aksiyon planı", "J"],
+                ["Tamamlanma notu", "K"]
+            ].forEach(([label, column]) => {
+                const value = df1AuditText(plan[column + row]);
+                panel.append(auditElement("h4", label), auditElement("p", value || "—"));
+            });
+
+            function appendValues(container, columns) {
+                const values = auditElement("dl");
+                columns.forEach(column => {
+                    const cell = plan[column + row];
+                    const label = df1AuditText(plan[column + "2"]);
+                    const value = df1AuditText(cell);
+                    if (!label || !value) return;
+                    values.append(auditElement("dt", label), auditElement("dd", cell.w ?? value));
+                });
+                if (values.childElementCount) container.append(values);
+            }
+
+            panel.append(auditElement("h4", "Yıllık veriler"));
+            appendValues(panel, ["M", "N", "O"]);
+
+            const risk = df1AuditText(plan["AB" + row]);
+            if (risk) {
+                panel.append(auditElement("h4", "Risk skoru"), auditElement("p", risk));
+            }
+
+            const calculation = auditElement("details");
+            calculation.append(auditElement("summary", "Hesap ve kaynak hücreleri"));
+            [["Isıl kazanç kaynağı", "H"], ["Elektrik kazancı kaynağı", "I"]].forEach(([label, column]) => {
+                const formula = plan[column + row]?.f;
+                if (formula) {
+                    calculation.append(auditElement("h4", label), auditElement("p", "=" + formula.replace(/^=/, "")));
+                }
+            });
+            if (risk) {
+                calculation.append(auditElement("h4", "Önceliklendirme matrisi"));
+                appendValues(calculation, ["V", "W", "X", "Y", "Z", "AA"]);
+                const riskFormula = plan["AB" + row]?.f;
+                if (riskFormula) calculation.append(auditElement("p", "=" + riskFormula.replace(/^=/, "")));
+            }
+            if (calculation.childElementCount > 1) panel.append(calculation);
+        }
+
+        const body = table.createTBody();
+        rows.forEach(({ row, title, action }) => {
+            const line = body.insertRow();
+            const name = auditElement("th");
+            name.scope = "row";
+            const button = auditElement("button", null, "df1-action-select");
+            button.type = "button";
+            button.setAttribute("aria-pressed", "false");
+            button.setAttribute("aria-controls", panel.id);
+            const issueText = auditElement("span", title, "df1-action-summary");
+            issueText.title = title;
+            button.append(issueText);
+            if (titleCounts.get(title) > 1 && action && action !== title) {
+                const actionText = auditElement("small", action, "df1-action-summary");
+                actionText.title = action;
+                button.append(actionText);
+            }
+            name.append(button);
+            line.append(name);
+            line.addEventListener("click", () => selectAction(button, row, title));
+            if (!selectedButton) selectAction(button, row, title);
+
+            const importance = df1AuditText(plan["G" + row]);
+            const priority = importance.toLowerCase();
+            const badge = auditElement("span", ({ high: "Yüksek", middle: "Orta", low: "Düşük" })[priority]
+                ?? (importance || "—"), "audit-badge");
+            if (priority === "high") badge.dataset.tone = "alert";
+            if (priority === "middle") badge.dataset.tone = "limit";
+            line.insertCell().append(badge);
+            line.insertCell().textContent = formatCell("H" + row, formatNumber);
+            line.insertCell().textContent = formatCell("I" + row, formatNumber);
+            line.insertCell().textContent = formatCell("L" + row, formatPercent);
+        });
+
+        const totals = table.createTFoot().insertRow();
+        const totalLabel = auditElement("th", "Toplam saving");
+        totalLabel.scope = "row";
+        totalLabel.colSpan = 2;
+        totals.append(totalLabel);
+        totals.insertCell().textContent = formatCell("H10", formatNumber);
+        totals.insertCell().textContent = formatCell("I10", formatNumber);
+        totals.insertCell();
+
+        scroll.append(table);
+        list.append(scroll);
+    }
+
     function renderDF1CoolerDetail() {
         restoreDF1Audit();
         const content = document.getElementById("pageContent");
