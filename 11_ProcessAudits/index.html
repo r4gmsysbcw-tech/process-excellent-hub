@@ -489,7 +489,36 @@
         .df1-action-table small { display: block; margin-top: 3px; color: #526579; font-size: 12px; font-weight: normal; }
         .df1-action-table .df1-action-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
         .df1-action-table small.df1-action-summary { -webkit-line-clamp: 1; line-clamp: 1; }
-            </style>
+                .df1-schedule-scroll {
+            --task-width: clamp(160px, 15vw, 215px);
+            --method-width: clamp(150px, 15vw, 220px);
+            --period-width: 104px;
+            max-height: 58vh;
+            margin-top: 12px;
+            overflow: auto;
+            border: 1px solid #dbe5ef;
+        }
+        .df1-schedule-table { border-spacing: 0; font-size: 13px; }
+        .df1-schedule-table th, .df1-schedule-table td { padding: 4px 6px; border-right: 1px solid #dbe5ef; border-bottom: 1px solid #dbe5ef; }
+        .df1-schedule-table tbody th, .df1-schedule-table tbody td { box-sizing: border-box; height: 35px; vertical-align: middle; }
+        .df1-schedule-table .schedule-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 13px; }
+        .df1-schedule-table thead { position: sticky; top: 0; z-index: 2; }
+        .df1-schedule-table thead th { background: #e8eff6; white-space: nowrap; }
+        .df1-schedule-table .schedule-task, .df1-schedule-table .schedule-method, .df1-schedule-table .schedule-period {
+            position: sticky; z-index: 1; box-sizing: border-box; text-align: left; white-space: normal; overflow-wrap: anywhere;
+        }
+        .df1-schedule-table tbody .schedule-task, .df1-schedule-table tbody .schedule-method, .df1-schedule-table tbody .schedule-period { background: #fff; }
+        .df1-schedule-table .schedule-task { left: 0; min-width: var(--task-width); max-width: var(--task-width); }
+        .df1-schedule-table .schedule-method { left: var(--task-width); min-width: var(--method-width); max-width: var(--method-width); }
+        .df1-schedule-table .schedule-period { left: calc(var(--task-width) + var(--method-width)); min-width: var(--period-width); max-width: var(--period-width); }
+        .df1-schedule-table .schedule-week { min-width: 44px; text-align: center; }
+        .df1-schedule-table thead .schedule-week { font-size: 11px; }
+        .df1-schedule-table .schedule-mark { background: #e8f2fb; color: #132b42; font-weight: bold; }
+        .df1-schedule-table .schedule-mark-dark { color: #fff; }
+        @media (max-width: 950px) {
+            .df1-schedule-table .schedule-method, .df1-schedule-table .schedule-period { position: static; }
+        }
+    </style>
 </head>
 
 <body>
@@ -590,11 +619,9 @@
 
                 toggle.addEventListener("click", () => {
                     const playing = toggle.getAttribute("aria-pressed") !== "true";
-                    diagram.src = playing
-                        ? "./df1-proses-akis-semasi-animasyonlu.svg"
-                        : "./df1-proses-akis-semasi.svg";
                     toggle.setAttribute("aria-pressed", String(playing));
                     toggle.textContent = playing ? "Akışı durdur" : "Akışı başlat";
+                    updateDrawing();
                 });
                                 const equipmentRows = {
                     tower: [[35, "Üst kademe O₂"], [18, "Toplam kaçak hava"], [7, "Kaçak hava oranı"]],
@@ -608,7 +635,52 @@
                 const equipmentPanel = content.querySelector("#df1FlowDetail");
                 let selectedEquipment = equipmentMenu.querySelector('[aria-pressed="true"]');
 
+                const diagramStage = auditElement("div");
+                diagramStage.style.position = "relative";
+                diagram.before(diagramStage);
+                diagramStage.append(diagram);
+
+                // The coordinates use the viewBox shared by both DF1 SVG files.
+                const drawing = { x: 10, y: 65, width: 1800, height: 1270 };
+
+                // Overlay the ID Fan 1 symbol in both the static and animated drawings.
+                const fanIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                fanIcon.setAttribute("viewBox", "0 0 48 48");
+                fanIcon.setAttribute("aria-hidden", "true");
+                Object.assign(fanIcon.style, {
+                    position: "absolute",
+                    left: `${(610 - 24 - drawing.x) / drawing.width * 100}%`,
+                    top: `${(92 - 24 - drawing.y) / drawing.height * 100}%`,
+                    width: `${48 / drawing.width * 100}%`,
+                    height: `${48 / drawing.height * 100}%`,
+                    pointerEvents: "none"
+                });
+                fanIcon.innerHTML = '<circle cx="24" cy="24" r="23" stroke="#1F4E8A" stroke-width="2"/><path d="M13 11 L39 24 L13 37 Z"/>';
+                const fanColors = { normal: "#228454", limit: "#F3C64D", alert: "#C53D39" };
+                const fanFill = fanIcon.querySelector("circle");
+                const fanArrow = fanIcon.querySelector("path");
+                diagramStage.append(fanIcon);
+
+                diagram.addEventListener("df1-audit-updated", showEquipmentValues);
+
+                function updateDrawing() {
+                    const playing = toggle.getAttribute("aria-pressed") === "true";
+                    const file = playing ? "./df1-proses-akis-semasi-animasyonlu.svg" : "./df1-proses-akis-semasi.svg";
+                    const heat = df1KilnHeatTone(df1AuditState.sheet?.E22) ?? "neutral";
+                    const air = df1AuditState.sheet?.E23;
+                    const airFlag = air?.t === "n" && Number.isFinite(air.v) && (air.v < 1.6 || air.v > 1.85)
+                        ? "warning" : "normal";
+                    const source = heat === "neutral" && airFlag === "normal"
+                        ? file : file + "#df1-kiln-" + heat + "-air-" + airFlag;
+                    if (diagram.getAttribute("src") !== source) diagram.src = source;
+                }
+
                 function showEquipmentValues() {
+                    updateDrawing();
+                    const fanTone = df1IdFanSecTone(df1AuditState.sheet?.E8);
+                    fanFill.setAttribute("fill", fanColors[fanTone] ?? "#2F6DB5");
+                    fanArrow.setAttribute("fill", fanTone === "limit" ? "#1B2A3A" : "#FFFFFF");
+
                     equipmentPanel.replaceChildren(
                         auditElement("h3", selectedEquipment.textContent)
                     );
@@ -685,13 +757,6 @@
                         : normalColumns;
                 });
 
-                const diagramStage = auditElement("div");
-                diagramStage.style.position = "relative";
-                diagram.before(diagramStage);
-                diagramStage.append(diagram);
-
-                // The coordinates use the viewBox shared by both DF1 SVG files.
-                const drawing = { x: 10, y: 65, width: 1800, height: 1270 };
                 const equipmentAreas = [
                     ["tower", 65, 148, 410, 725],
                     ["kiln", 235, 886, 930, 218],
@@ -749,7 +814,7 @@
         }
     ];
 
-    let activeUnit = 1;
+    let activeUnit = 0;
     let activeTab = 0;
 
     function renderMenu() {
@@ -780,10 +845,10 @@
 
     }
 
-    function selectUnit(index) {
+    function selectUnit(index, tabIndex = 0) {
 
         activeUnit = index;
-        activeTab = 0;
+        activeTab = tabIndex;
 
         renderMenu();
         renderPage();
@@ -799,6 +864,13 @@
         title.textContent = auditUnits[activeUnit];
 
         tabs.innerHTML = "";
+
+        if (activeUnit === 0) {
+            subtitle.textContent = "Process Audits Center";
+            tabs.style.display = "none";
+            renderDF1Schedule();
+            return;
+        }
 
         if (activeUnit === 1) {
 
@@ -997,11 +1069,16 @@
                 throw new Error("Bu dosyada beklenen DF1 Kiln 1 flow tablosu bulunamadı.");
             }
             if (request !== df1AuditState.request) return;
+            const scheduleName = workbook.SheetNames.find(name => name.trim().toLowerCase() === "schedule");
+            const scheduleSheet = scheduleName ? reader.read(buffer, {
+                type: "array", sheets: scheduleName, cellStyles: true, sheetStubs: true
+            }).Sheets[scheduleName] : null;
             Object.assign(df1AuditState, {
                 sheet,
                 coolerSheet: workbook.Sheets["cooler balance flow"] ?? null,
                 coolerDetailSheet: workbook.Sheets["Cooler balance detail"] ?? null,
                 actionPlanSheet: workbook.Sheets["Action Plan"] ?? null,
+                scheduleSheet,
                 filename: file.name,
                 selected: 6
             });                        try {
@@ -1024,7 +1101,24 @@
         }
     }
 
+    function df1IdFanSecTone(cell) {
+        if (cell?.t !== "n" || !Number.isFinite(cell.v)) return null;
+        if (cell.v >= 18) return "alert";
+        return cell.v < 16 ? "normal" : "limit";
+    }
+
+    function df1KilnHeatTone(cell) {
+        if (cell?.t !== "n" || !Number.isFinite(cell.v)) return null;
+        if (cell.v <= 6.5) return "normal";
+        return cell.v >= 8 ? "alert" : "limit";
+    }
+
     function renderDF1AuditIfOpen() {
+        if (activeUnit === 0) {
+            renderDF1Schedule();
+            return;
+        }
+        document.getElementById("df1FlowImage")?.dispatchEvent(new Event("df1-audit-updated"));
         const render = df1Tabs[activeTab]?.render;
         if (activeUnit === 1 && (
             render === renderDF1AuditParameters ||
@@ -1049,6 +1143,125 @@
                     return loadDF1Audit(file);
                 }
             });
+    }
+
+    function renderDF1Schedule() {
+        restoreDF1Audit();
+        const content = document.getElementById("pageContent");
+        const schedule = df1AuditState.scheduleSheet;
+        const title = df1AuditText(schedule?.E2) || "Audit schedule";
+        const toolbar = auditElement("div", null, "audit-toolbar");
+        toolbar.append(auditElement("h2", title));
+        if (!df1AuditState.busy && !schedule) {
+            const goToParameters = auditElement("button", "Odit Parametreleri’ne git");
+            goToParameters.type = "button";
+            goToParameters.addEventListener("click", () => {
+                const parameterTab = df1Tabs.findIndex(tab => tab.render === renderDF1AuditParameters);
+                selectUnit(1, parameterTab);
+            });
+            toolbar.append(goToParameters);
+        }
+
+        const status = df1AuditState.busy ? "Excel okunuyor…" : [
+            df1AuditState.error,
+            df1AuditState.filename ? "Gösterilen dosya · " + df1AuditState.filename : "",
+            !schedule && df1AuditState.sheet ? "Bu Excel dosyasında Schedule sayfası bulunamadı." : ""
+        ].filter(Boolean).join(" ") || "Takvimi görmek için Quick Odit Excel dosyasını Odit Parametreleri sekmesinden seçin.";
+        content.replaceChildren(toolbar, auditElement("p", status, "df1-cooler-status"));
+        if (df1AuditState.busy || !schedule) return;
+
+        const { encode_cell: address } = window.XLSX.utils;
+        const months = (schedule["!merges"] ?? []).filter(range =>
+            range.s.r === 3 && range.e.r === 3 && range.s.c >= 4 && df1AuditText(schedule[address(range.s)])
+        ).sort((first, second) => first.s.c - second.s.c);
+        const rows = Object.keys(schedule).flatMap(key => {
+            const match = /^B([1-9]\d*)$/.exec(key);
+            return match && Number(match[1]) >= 6 && df1AuditText(schedule[key]) ? [Number(match[1])] : [];
+        }).sort((first, second) => first - second);
+
+        if (!months.length || !rows.length) {
+            content.append(auditElement("p", "Schedule sayfasında ay başlığı veya kontrol satırı bulunamadı."));
+            return;
+        }
+
+        const wrapper = auditElement("div", null, "df1-schedule-scroll");
+        wrapper.tabIndex = 0;
+        wrapper.setAttribute("role", "region");
+        wrapper.setAttribute("aria-label", "Haftalık odit takvimi");
+        const table = auditElement("table", null, "df1-schedule-table");
+        table.setAttribute("aria-label", title);
+        const thead = table.createTHead();
+        const monthRow = thead.insertRow();
+        const weekRow = thead.insertRow();
+        const fixedColumns = [
+            ["B", "Kontrol", "schedule-task"],
+            ["C", df1AuditText(schedule.C5) || "Yöntem", "schedule-method"],
+            ["D", df1AuditText(schedule.D5) || "Periyot", "schedule-period"]
+        ];
+
+        fixedColumns.forEach(([, label, className]) => {
+            const heading = auditElement("th", label, className);
+            heading.scope = "col";
+            heading.rowSpan = 2;
+            monthRow.append(heading);
+        });
+
+        const weeks = [];
+        months.forEach(range => {
+            const label = df1AuditText(schedule[address(range.s)]);
+            const heading = auditElement("th", label);
+            heading.colSpan = range.e.c - range.s.c + 1;
+            heading.scope = "colgroup";
+            monthRow.append(heading);
+
+            for (let column = range.s.c; column <= range.e.c; column++) {
+                const labelText = df1AuditText(schedule[address({ r: 4, c: column })]) || String(column - range.s.c + 1);
+                const week = auditElement("th", labelText, "schedule-week");
+                week.scope = "col";
+                weekRow.append(week);
+                weeks.push({ column, label: label + " · " + labelText });
+            }
+        });
+
+        const body = table.createTBody();
+        rows.forEach(row => {
+            const line = body.insertRow();
+            fixedColumns.forEach(([column, , className]) => {
+                const value = df1AuditText(schedule[column + row]);
+                const cell = auditElement(column === "B" ? "th" : "td", null, className);
+                if (column === "B") cell.scope = "row";
+                cell.title = value;
+                cell.append(auditElement("span", value, "schedule-text"));
+                line.append(cell);
+            });
+
+            weeks.forEach(({ column, label }) => {
+                const source = schedule[address({ r: row - 1, c: column })];
+                const value = df1AuditText(source);
+                const fill = source?.s?.fill ?? source?.s;
+                const planned = fill?.patternType === "solid";
+                const cell = line.insertCell();
+                cell.className = "schedule-week";
+                cell.append(auditElement("span", value || (planned ? "×" : ""), "schedule-text"));
+                if (!planned) {
+                    if (value) cell.title = value;
+                    return;
+                }
+
+                cell.classList.add("schedule-mark");
+                cell.title = label + " · Excel’de işaretli" + (value ? " · " + value : "");
+                if (!value) cell.setAttribute("aria-label", cell.title);
+                const color = fill.fgColor?.rgb?.match(/^(?:[0-9a-f]{2})?([0-9a-f]{6})$/i)?.[1];
+                if (color) {
+                    cell.style.backgroundColor = "#" + color;
+                    const [red, green, blue] = color.match(/../g).map(channel => parseInt(channel, 16));
+                    cell.classList.toggle("schedule-mark-dark", 0.299 * red + 0.587 * green + 0.114 * blue < 128);
+                }
+            });
+        });
+
+        wrapper.append(table);
+        content.append(wrapper);
     }
 
     function renderDF1ActionPlan() {
@@ -1913,36 +2126,23 @@
                 const falseAir = falseAirCell?.t === "n" ? falseAirCell.v : null;
                 const idFanFlowHigh = row === 19 && item.cell?.t === "n" && item.cell.v > 1.65;
                 const burnerCapacityExceeded = row === 25 && item.cell?.t === "n" && item.cell.v > 0.95;
-                const idFanSec = row === 8 && item.cell?.t === "n" ? item.cell.v : null;
-                const kilnHeatLoad = row === 22 && item.cell?.t === "n" ? item.cell.v : null;
+                const idFanSecTone = row === 8 ? df1IdFanSecTone(item.cell) : null;
+                const kilnHeatTone = row === 22 ? df1KilnHeatTone(item.cell) : null;
 
-                if (kilnHeatLoad !== null || shcHigh || idFanSec !== null || secondaryAirLow || falseAir !== null || idFanFlowHigh || burnerCapacityExceeded || hasExcessAirValue || (!isExcessAir && item.warning)) {
+                if (kilnHeatTone !== null || shcHigh || idFanSecTone !== null || secondaryAirLow || falseAir !== null || idFanFlowHigh || burnerCapacityExceeded || hasExcessAirValue || (!isExcessAir && item.warning)) {
                     const labels = { alert: "Uyarı", limit: "Sınırda", normal: "Normal" };
                     let tone = item.tone;
                     let statusLabel = labels[tone];
 
-                    if (kilnHeatLoad !== null) {
-                        if (kilnHeatLoad <= 6.5) {
-                            tone = "normal";
-                            statusLabel = "Isıl Yük Normal";
-                        } else if (kilnHeatLoad >= 8) {
-                            tone = "alert";
-                            statusLabel = "Isıl Yük Yüksek";
-                        } else {
-                            tone = "limit";
-                            statusLabel = "Isıl Yük Sınırda";
-                        }
+                    if (kilnHeatTone !== null) {
+                        tone = kilnHeatTone;
+                        statusLabel = tone === "alert" ? "Isıl Yük Yüksek" : "Isıl Yük " + labels[tone];
                     } else if (shcHigh) {
                         tone = "alert";
                         statusLabel = "SHC Yüksek";
-                    } else if (idFanSec !== null) {
-                        if (idFanSec >= 18) {
-                            tone = "alert";
-                            statusLabel = "ID Fan Yüksek Tüketim";
-                        } else {
-                            tone = idFanSec < 16 ? "normal" : "limit";
-                            statusLabel = labels[tone];
-                        }
+                    } else if (idFanSecTone !== null) {
+                        tone = idFanSecTone;
+                        statusLabel = tone === "alert" ? "ID Fan Yüksek Tüketim" : labels[tone];
                     } else if (secondaryAirLow) {
                         tone = "alert";
                         statusLabel = "Düşük Sekonder Hava";
