@@ -586,6 +586,8 @@
             title: "Proses Akış Şeması",
             render() {
                 const content = document.getElementById("pageContent");
+                const animatedDrawing = "./df1-proses-akis-semasi-animasyonlu.svg?v=20261217-2";
+                const stillDrawing = "./df1-proses-akis-semasi.svg?v=20261217-2";
                 content.innerHTML = `
                     <div class="audit-toolbar">
                         <h2>Proses Akış Şeması</h2>
@@ -596,7 +598,7 @@
                     <div class="audit-split"
                          style="grid-template-columns: minmax(0, 1fr) minmax(220px, 26%);">
                         <div>
-                            <img id="df1FlowImage" src="./df1-proses-akis-semasi-animasyonlu.svg"
+                            <img id="df1FlowImage" src="${animatedDrawing}"
                                  alt="Kiln#1 ön ısıtıcı, döner fırın, klinker soğutucu ve atık gaz hattı"
                                  style="display: block; width: 100%; height: auto;">
                                                              <div id="df1FlowEquipment" role="group" aria-label="Ekipman seçimi"
@@ -665,7 +667,7 @@
 
                 function updateDrawing() {
                     const playing = toggle.getAttribute("aria-pressed") === "true";
-                    const file = playing ? "./df1-proses-akis-semasi-animasyonlu.svg" : "./df1-proses-akis-semasi.svg";
+                    const file = playing ? animatedDrawing : stillDrawing;
                     const heat = df1KilnHeatTone(df1AuditState.sheet?.E22) ?? "neutral";
                     const air = df1AuditState.sheet?.E23;
                     const airFlag = air?.t === "n" && Number.isFinite(air.v) && (air.v < 1.6 || air.v > 1.85)
