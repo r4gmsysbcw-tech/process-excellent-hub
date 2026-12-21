@@ -1423,6 +1423,11 @@ document.getElementById("summaryExportPdf").addEventListener("click", async func
     <circle id="summaryGaugeKnob" class="gauge-motion" cx="110" cy="24" r="10" fill="#ffffff" stroke="#d83232" stroke-width="5" visibility="hidden"></circle>
 </svg>
 </div>
+    <div class="summary-gauge-thresholds" role="group" aria-label="Performans yönüne göre durum eşikleri" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; font-size: 12px;">
+        <span class="summary-status-pill action" title="Aksiyon Gerekli">≤ −2%</span>
+        <span class="summary-status-pill watch" title="İzle">−2% &lt; x &lt; 0%</span>
+        <span class="summary-status-pill target" title="Hedef İçinde">≥ 0%</span>
+    </div>
 </section>
             </div>
 
