@@ -2050,7 +2050,7 @@ if (annualCanvas && annualRow) {
       }]
     },
     options: {
-      indexAxis: "y",
+      indexAxis: "x",
       responsive: true,
       maintainAspectRatio: false,
       datasets: {
@@ -2064,7 +2064,7 @@ if (annualCanvas && annualRow) {
         legend: { display: false },
         datalabels: {
           anchor: "end",
-          align: "right",
+          align: "end",
           formatter: function (value) {
             return value === null
               ? ""
@@ -2073,7 +2073,7 @@ if (annualCanvas && annualRow) {
         }
       },
       scales: {
-        x: {
+        y: {
           min: annualRange.min,
           max: annualRange.max
         }
@@ -2643,14 +2643,14 @@ if (annualCanvas && typeof Chart !== "undefined" && dataRow !== null) {
         maxBarThickness: 38
     }
 },
-            indexAxis: "y",
+            indexAxis: "x",
             plugins: {
                 legend: {
                     display: false
                 },
                 datalabels: {
                     anchor: "end",
-                    align: "right",
+                    align: "end",
                     formatter: function (value) {
                         return value === null
                             ? ""
@@ -2661,7 +2661,7 @@ if (annualCanvas && typeof Chart !== "undefined" && dataRow !== null) {
                 }
             },
 scales: {
-    x: {
+    y: {
         min: 15,
         max: selectedEquipment === "TOTAL_CEMENT" ? 140 :
              selectedEquipment === "TOTAL_RAW" ? 30 :
@@ -2669,7 +2669,7 @@ scales: {
              selectedEquipment.startsWith("FD") ? 30 :
              selectedEquipment.startsWith("KD") ? 65 : 50
     },
-    y: {
+    x: {
         title: {
             display: true,
             text: "Yıl"
