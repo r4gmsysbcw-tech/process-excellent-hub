@@ -530,6 +530,10 @@
         .df1-history-table .df1-history-unit { color: #526579; font-size: 11px; font-weight: normal; white-space: nowrap; }
         .df1-history-table tbody th, .df1-history-table .df1-history-number { white-space: nowrap; font-variant-numeric: tabular-nums; }
         .df1-history-table .df1-history-empty { color: #62788d; }
+        .df1-history-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 9px; }
+        .df1-history-table td[data-tone="normal"] { background: #e7f4ed; color: #216349; font-weight: 600; }
+        .df1-history-table td[data-tone="limit"] { background: #fff2d8; color: #765005; font-weight: 600; }
+        .df1-history-table td[data-tone="alert"] { background: #fbece9; color: #912f2b; font-weight: 600; }
         .df1-history-table tbody td { overflow-wrap: anywhere; }
         .df1-history-table tbody tr:nth-child(even) { background: #f5f9fd; }
         .df1-history-table tbody tr:last-child > * { border-bottom: 0; }
@@ -1353,6 +1357,43 @@
             return (column.percent ? percent : number).format(cell.v);
         }
 
+        const tones = { normal: "Normal", limit: "Sınırda", alert: "Uyarı" };
+        function leakTone(cell) {
+            if (cell?.t !== "n" || !Number.isFinite(cell.v)) return null;
+            if (cell.v <= 0.14) return "normal";
+            return cell.v <= 0.20 ? "limit" : "alert";
+        }
+        const rules = new Map([
+            ["SHC (kcal/kgck)", cell => {
+                if (cell.v < 805 || cell.v > 855) return "alert";
+                return cell.v < 850 ? "normal" : "limit";
+            }],
+            ["ID Fan SEC (kWh/tck)", df1IdFanSecTone],
+            ["Toplam Kaçak Hava (Nm³/kgck)", leakTone],
+            ["Kaçak Hava Oranı (%)", (cell, row) => {
+                const amount = columns.find(column => column.label === "Toplam Kaçak Hava (Nm³/kgck)");
+                return amount ? leakTone(history[utils.encode_cell({ r: row, c: amount.index })]) : null;
+            }],
+            ["Excess Air (%)", cell => cell.v < 0.07 ? "alert" : "normal"],
+            ["Sekonder Hava (Nm³/kgck)", cell => cell.v < 0.9 ? "alert" : "normal"],
+            ["Fırın Isıl Yükü (MW/m²)", df1KilnHeatTone],
+            ["Toplam Soğutma Havası (Nm³/kgck)", cell => cell.v < 1.6 || cell.v > 1.85 ? "alert" : "normal"],
+            ["Soğutucu Verimi (%)", cell => {
+                if (cell.v < 0.5) return "alert";
+                return cell.v > 0.55 ? "normal" : "limit";
+            }]
+        ]);
+
+        const legend = auditElement("div", null, "df1-history-legend");
+        legend.setAttribute("role", "group");
+        legend.setAttribute("aria-label", "Değer renkleri");
+        Object.entries(tones).forEach(([tone, label]) => {
+            const badge = auditElement("span", label, "audit-badge");
+            badge.dataset.tone = tone;
+            legend.append(badge);
+        });
+        content.append(legend);
+
         const scroll = auditElement("div", null, "df1-history-scroll");
         scroll.tabIndex = 0;
         scroll.setAttribute("role", "region");
@@ -1381,7 +1422,15 @@
                 const isDate = column.index === 0;
                 const cell = auditElement(isDate ? "th" : "td", formatValue(source, column));
                 if (isDate) cell.scope = "row";
-                else if (source?.t === "n") cell.classList.add("df1-history-number");
+                else if (source?.t === "n") {
+                    cell.classList.add("df1-history-number");
+                    const tone = Number.isFinite(source.v) ? rules.get(column.label)?.(source, row) : null;
+                    if (tone) {
+                        cell.dataset.tone = tone;
+                        cell.title = tones[tone];
+                        cell.setAttribute("aria-label", cell.textContent + " · " + tones[tone]);
+                    }
+                }
                 if (!df1AuditText(source)) cell.classList.add("df1-history-empty");
                 line.append(cell);
             });
