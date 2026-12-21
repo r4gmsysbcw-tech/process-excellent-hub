@@ -531,6 +531,18 @@
         .df1-history-table tbody th, .df1-history-table .df1-history-number { white-space: nowrap; font-variant-numeric: tabular-nums; }
         .df1-history-table .df1-history-empty { color: #62788d; }
         .df1-history-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 9px; }
+        .df1-history-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; margin: 0 0 16px; }
+        .df1-history-chart { min-width: 0; margin: 0; padding: 12px; border: 1px solid #dbe5ef; border-radius: 8px; background: white; }
+        .df1-history-chart h3 { margin: 0; font-size: 16px; }
+        .df1-history-chart small { display: block; margin-top: 3px; color: #526579; font-size: 12px; font-weight: normal; }
+        .df1-history-chart svg { display: block; width: 100%; height: auto; max-height: 187px; margin-top: 5px; }
+        .df1-history-chart line { stroke: #e0e9f1; }
+        .df1-history-chart .history-threshold { stroke: #8a9bb0; stroke-dasharray: 3 3; }
+        .df1-history-chart path { fill: none; stroke: #577997; stroke-width: 1.8; }
+        .df1-history-chart svg text { fill: #526579; font-size: 10px; }
+        .df1-history-chart circle { stroke: white; stroke-width: 1.4; cursor: help; }
+        .df1-history-chart circle:hover, .df1-history-chart circle:focus-visible { stroke: #183652; stroke-width: 2; }
+        .df1-history-chart figcaption { min-height: 1.3em; margin-top: 6px; color: #244563; font-size: 12px; }
         .df1-history-table td[data-tone="normal"] { background: #e7f4ed; color: #216349; font-weight: 600; }
         .df1-history-table td[data-tone="limit"] { background: #fff2d8; color: #765005; font-weight: 600; }
         .df1-history-table td[data-tone="alert"] { background: #fbece9; color: #912f2b; font-weight: 600; }
@@ -682,6 +694,67 @@
                 const fanArrow = fanIcon.querySelector("path");
                 diagramStage.append(fanIcon);
 
+                const chamberOverlay = document.createElementNS(fanIcon.namespaceURI, "svg");
+                chamberOverlay.setAttribute("viewBox", [drawing.x, drawing.y, drawing.width, drawing.height].join(" "));
+                chamberOverlay.setAttribute("aria-hidden", "true");
+                Object.assign(chamberOverlay.style, {
+                    position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none"
+                });
+                diagramStage.append(chamberOverlay);
+
+                const chambers = [
+                    ["K1", 1192, 1284, 1237.5], ["K2", 1286, 1379, 1332.5],
+                    ["K3", 1381, 1474, 1427.5], ["K4", 1476, 1569, 1522.5],
+                    ["K5", 1571, 1644, 1607.5], ["K6", 1646, 1719, 1682.5]
+                ];
+                let paintedCoolerSheet;
+
+                function paintCoolerChambers(sheet) {
+                    if (sheet === paintedCoolerSheet) return;
+                    paintedCoolerSheet = sheet;
+                    chamberOverlay.replaceChildren();
+                    if (!sheet) return;
+
+                    function appendShape(tag, attributes, text) {
+                        const shape = document.createElementNS(chamberOverlay.namespaceURI, tag);
+                        Object.entries(attributes).forEach(([key, value]) => shape.setAttribute(key, value));
+                        if (text) shape.textContent = text;
+                        chamberOverlay.append(shape);
+                    }
+
+                    // Cooler balance detail C50:J61, Excel color scale (-400 / 0 / 2000).
+                    function chamberColor(value) {
+                        const midpoint = [142, 169, 219];
+                        const low = value <= 0;
+                        const start = low ? [0, 112, 192] : midpoint;
+                        const end = low ? midpoint : [255, 192, 0];
+                        const fraction = low ? Math.max(0, 1 + value / 400) : Math.min(1, value / 2000);
+                        return "rgb(" + start.map((channel, i) => Math.round(channel + (end[i] - channel) * fraction)).join(",") + ")";
+                    }
+
+                    for (const [name, left, right, center] of chambers) {
+                        const column = ["C", "D", "E", "F", "G", "H", "I", "J"].find(
+                            candidate => df1AuditText(sheet[candidate + "62"]).toUpperCase() === name
+                        );
+                        if (!column) continue;
+                        const values = Array.from({ length: 12 }, (_, i) => sheet[column + (50 + i)]);
+                        if (!values.some(cell => cell?.t === "n" && Number.isFinite(cell.v))) continue;
+
+                        const bandHeight = 42 / values.length;
+                        values.forEach((cell, index) => {
+                            if (cell?.t !== "n" || !Number.isFinite(cell.v)) return;
+                            appendShape("rect", {
+                                x: left, y: 1063 + index * bandHeight, width: right - left, height: bandHeight,
+                                fill: chamberColor(cell.v), "shape-rendering": "crispEdges"
+                            });
+                        });
+                        appendShape("text", {
+                            x: center, y: 1093.65, "text-anchor": "middle", fill: "#fff", stroke: "#213b55",
+                            "stroke-width": 1.3, "paint-order": "stroke", "font-size": 13, "font-weight": 700
+                        }, name);
+                    }
+                }
+
                 diagram.addEventListener("df1-audit-updated", showEquipmentValues);
 
                 function updateDrawing() {
@@ -698,6 +771,7 @@
 
                 function showEquipmentValues() {
                     updateDrawing();
+                    paintCoolerChambers(df1AuditState.coolerDetailSheet);
                     const fanTone = df1IdFanSecTone(df1AuditState.sheet?.E8);
                     fanFill.setAttribute("fill", fanColors[fanTone] ?? "#2F6DB5");
                     fanArrow.setAttribute("fill", fanTone === "limit" ? "#1B2A3A" : "#FFFFFF");
@@ -1393,6 +1467,104 @@
             legend.append(badge);
         });
         content.append(legend);
+        const charts = auditElement("div", null, "df1-history-charts");
+        const colors = { normal: "#228454", limit: "#A66B0B", alert: "#C03B3B" };
+        const metrics = [
+            ["SHC (kcal/kgck)", "SHC", "kcal/kgck", [805, 850, 855]],
+            ["ID Fan SEC (kWh/tck)", "ID Fan SEC", "kWh/tck", [16, 18]],
+            ["Kaçak Hava Oranı (%)", "Kaçak Hava Oranı", "%", []]
+        ];
+        const dates = rows.flatMap(row => {
+            const date = df1HistoryDate(history["A" + (row + 1)]);
+            return date ? [{ row, time: Date.parse(date), label: date.split("-").reverse().join(".") }] : [];
+        });
+        function chartElement(tag, attributes, text) {
+            const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+            Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, value));
+            if (text != null) node.textContent = text;
+            return node;
+        }
+
+        for (const [key, name, unit, thresholds] of metrics) {
+            const column = columns.find(item => item.label === key);
+            if (!column) continue;
+            const card = auditElement("figure", null, "df1-history-chart");
+            const heading = auditElement("h3", name);
+            heading.append(auditElement("small", unit));
+            card.append(heading);
+            charts.append(card);
+            const series = dates.map(date => {
+                const cell = history[utils.encode_cell({ r: date.row, c: column.index })];
+                const value = cell?.t === "n" && Number.isFinite(cell.v) ? cell.v : null;
+                return { ...date, value, tone: value === null ? null : rules.get(key)?.(cell, date.row) };
+            });
+            const measured = series.filter(point => point.value !== null);
+            const caption = auditElement("figcaption", "Bu ölçüm için kayıt yok.");
+            if (!measured.length) {
+                card.append(caption);
+                continue;
+            }
+
+            const extent = [...measured.map(point => point.value), ...thresholds];
+            const min = Math.min(...extent), max = Math.max(...extent);
+            const pad = (max - min || Math.abs(max) || 1) * 0.09;
+            const low = min - pad, high = max + pad;
+            const firstDate = dates[0], lastDate = dates.at(-1);
+            const duration = lastDate.time - firstDate.time;
+            const left = 46, right = 325, top = 12, bottom = 118;
+            const x = time => duration ? left + (right - left) * (time - firstDate.time) / duration : (left + right) / 2;
+            const y = value => bottom - (bottom - top) * (value - low) / (high - low);
+            const svg = chartElement("svg", { viewBox: "0 0 340 147", role: "group", "aria-label": name + " tarih grafiği" });
+            const tick = new Intl.NumberFormat("tr-TR", column.percent
+                ? { style: "percent", maximumFractionDigits: 1 }
+                : { maximumFractionDigits: 1 });
+            const show = value => (column.percent ? percent : number).format(value) + (column.percent ? "" : " " + unit);
+            [low, (low + high) / 2, high].forEach(value => {
+                svg.append(
+                    chartElement("line", { x1: left, x2: right, y1: y(value), y2: y(value) }),
+                    chartElement("text", { x: left - 6, y: y(value) + 3, "text-anchor": "end" }, tick.format(value))
+                );
+            });
+            thresholds.forEach(value => {
+                const line = chartElement("line", { x1: left, x2: right, y1: y(value), y2: y(value), class: "history-threshold" });
+                line.append(chartElement("title", {}, "Eşik · " + show(value)));
+                svg.append(line);
+            });
+            let previous = false;
+            const path = series.map(point => {
+                if (point.value === null) {
+                    previous = false;
+                    return "";
+                }
+                const command = previous ? "L" : "M";
+                previous = true;
+                return command + x(point.time) + " " + y(point.value);
+            });
+            svg.append(chartElement("path", { d: path.join(" ") }));
+            if (duration) {
+                svg.append(chartElement("text", { x: left, y: 137 }, firstDate.label));
+                svg.append(chartElement("text", { x: right, y: 137, "text-anchor": "end" }, lastDate.label));
+            } else {
+                svg.append(chartElement("text", { x: x(firstDate.time), y: 137, "text-anchor": "middle" }, firstDate.label));
+            }
+
+            const describe = point => [point.label, show(point.value), tones[point.tone]].filter(Boolean).join(" · ");
+            const latest = describe(measured.at(-1));
+            caption.textContent = latest;
+            measured.forEach(point => {
+                const text = describe(point);
+                const dot = chartElement("circle", { cx: x(point.time), cy: y(point.value), r: 4.5,
+                    fill: colors[point.tone] ?? "#577997", tabindex: "0", "aria-label": text });
+                dot.append(chartElement("title", {}, text));
+                dot.addEventListener("pointerenter", () => { caption.textContent = text; });
+                dot.addEventListener("pointerleave", () => { caption.textContent = latest; });
+                dot.addEventListener("focus", () => { caption.textContent = text; });
+                dot.addEventListener("blur", () => { caption.textContent = latest; });
+                svg.append(dot);
+            });
+            card.append(svg, caption);
+        }
+        if (charts.childElementCount) content.append(charts);
 
         const scroll = auditElement("div", null, "df1-history-scroll");
         scroll.tabIndex = 0;
