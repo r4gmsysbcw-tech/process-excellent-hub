@@ -518,6 +518,21 @@
         @media (max-width: 950px) {
             .df1-schedule-table .schedule-method, .df1-schedule-table .schedule-period { position: static; }
         }
+        .df1-history-scroll { max-width: 100%; overflow-x: auto; border: 1px solid #dbe5ef; border-radius: 8px; }
+        .df1-history-table { width: 100%; min-width: 1060px; table-layout: fixed; border-spacing: 0; font-size: 14px; }
+        .df1-history-table th, .df1-history-table td {
+            padding: 9px 6px; border-bottom: 1px solid #e1e9f2; text-align: center; vertical-align: middle;
+        }
+        .df1-history-table thead th { color: #244563; background: #e8eff6; font-size: 13px; }
+        .df1-history-table thead th:first-child { width: 100px; }
+        .df1-history-table thead th + th { border-left: 1px solid #dce7f2; }
+        .df1-history-table .df1-history-heading { display: grid; grid-template-rows: 3.5em auto; align-items: center; gap: 3px; line-height: 1.15; }
+        .df1-history-table .df1-history-unit { color: #526579; font-size: 11px; font-weight: normal; white-space: nowrap; }
+        .df1-history-table tbody th, .df1-history-table .df1-history-number { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .df1-history-table .df1-history-empty { color: #62788d; }
+        .df1-history-table tbody td { overflow-wrap: anywhere; }
+        .df1-history-table tbody tr:nth-child(even) { background: #f5f9fd; }
+        .df1-history-table tbody tr:last-child > * { border-bottom: 0; }
     </style>
 </head>
 
@@ -812,7 +827,7 @@
         },
         {
             title: "Odit Geçmişi",
-            description: "Excel üzerinden alınan geçmiş odit kayıtları, parametre karşılaştırmaları ve trend grafikleri burada görüntülenecektir."
+            render: renderDF1AuditHistory
         }
     ];
 
@@ -1075,8 +1090,11 @@
             const scheduleSheet = scheduleName ? reader.read(buffer, {
                 type: "array", sheets: scheduleName, cellStyles: true, sheetStubs: true
             }).Sheets[scheduleName] : null;
+            const historyName = workbook.SheetNames.find(name => name.trim().toLowerCase() === "audit history");
             Object.assign(df1AuditState, {
                 sheet,
+                historySheet: workbook.Sheets[historyName] ?? null,
+                historyDate1904: workbook.Workbook?.WBProps?.date1904 === true,
                 coolerSheet: workbook.Sheets["cooler balance flow"] ?? null,
                 coolerDetailSheet: workbook.Sheets["Cooler balance detail"] ?? null,
                 actionPlanSheet: workbook.Sheets["Action Plan"] ?? null,
@@ -1126,7 +1144,8 @@
             render === renderDF1AuditParameters ||
             render === renderDF1CoolerBalance ||
             render === renderDF1CoolerDetail ||
-            render === renderDF1ActionPlan
+            render === renderDF1ActionPlan ||
+            render === renderDF1AuditHistory
         )) {
             render();
         }
@@ -1264,6 +1283,112 @@
 
         wrapper.append(table);
         content.append(wrapper);
+    }
+
+    function df1HistoryDate(cell) {
+        let year, month, day;
+        if (cell?.t === "n") {
+            const parts = window.XLSX.SSF.parse_date_code(cell.v, { date1904: df1AuditState.historyDate1904 });
+            if (!parts) return "";
+            ({ y: year, m: month, d: day } = parts);
+        } else {
+            const text = df1AuditText(cell);
+            const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+            const local = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(text);
+            if (iso) [, year, month, day] = iso.map(Number);
+            else if (local) [, day, month, year] = local.map(Number);
+            else return "";
+        }
+        const date = new Date(Date.UTC(year, month - 1, day));
+        if (year < 1900 || date.getUTCFullYear() !== year || date.getUTCMonth() + 1 !== month || date.getUTCDate() !== day) return "";
+        return date.toISOString().slice(0, 10);
+    }
+
+    function renderDF1AuditHistory() {
+        restoreDF1Audit();
+        const content = document.getElementById("pageContent");
+        const history = df1AuditState.historySheet;
+        const status = df1AuditState.busy ? "Excel okunuyor…" : [
+            df1AuditState.error,
+            df1AuditState.filename ? "Gösterilen dosya · " + df1AuditState.filename : "",
+            !history && df1AuditState.sheet ? "Bu Excel dosyasında Audit History sayfası bulunamadı." : ""
+        ].filter(Boolean).join(" ") || "Quick Odit Excel dosyasını Odit Parametreleri sekmesinden seçin.";
+
+        content.replaceChildren(auditElement("h2", "Odit Geçmişi"), auditElement("p", status, "df1-cooler-status"));
+        if (df1AuditState.busy || !history) return;
+
+        const { utils, SSF } = window.XLSX;
+        const columns = Object.keys(history).flatMap(key => {
+            if (!/^[A-Z]+1$/.test(key)) return [];
+            const label = df1AuditText(history[key]);
+            return label ? [{ index: utils.decode_cell(key).c, label, percent: label.includes("%") }] : [];
+        }).sort((first, second) => first.index - second);
+
+        const rows = Object.keys(history).flatMap(key => {
+            const match = /^A([1-9]\d*)$/.exec(key);
+            return match && Number(match[1]) > 1 && df1AuditText(history[key]) ? [Number(match[1]) - 1] : [];
+        }).sort((first, second) => {
+            const firstDate = df1HistoryDate(history["A" + (first + 1)]) || "9999";
+            const secondDate = df1HistoryDate(history["A" + (second + 1)]) || "9999";
+            return firstDate.localeCompare(secondDate) || first - second;
+        });
+
+        if (!columns.length || !rows.length) {
+            content.append(auditElement("p", "Excel’de gösterilecek geçmiş odit kaydı bulunamadı."));
+            return;
+        }
+
+        const number = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 });
+        const percent = new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 2 });
+
+        function formatValue(cell, column) {
+            const raw = df1AuditText(cell);
+            if (!raw) return "—";
+            if (cell.t !== "n" || !Number.isFinite(cell.v)) return raw;
+            if (column.index === 0) {
+                const date = SSF.parse_date_code(cell.v, { date1904: df1AuditState.historyDate1904 });
+                if (!date) return cell.w || raw;
+                return [date.d, date.m, date.y].map(part => String(part).padStart(2, "0")).join(".");
+            }
+            return (column.percent ? percent : number).format(cell.v);
+        }
+
+        const scroll = auditElement("div", null, "df1-history-scroll");
+        scroll.tabIndex = 0;
+        scroll.setAttribute("role", "region");
+        scroll.setAttribute("aria-label", "Geçmiş odit kayıtları");
+        const table = auditElement("table", null, "df1-history-table");
+        table.setAttribute("aria-label", "Kiln#1 geçmiş odit kayıtları");
+        const header = table.createTHead().insertRow();
+        columns.forEach(column => {
+            const heading = auditElement("th");
+            heading.scope = "col";
+            const split = /^(.*?)\s+\(([^()]+)\)$/.exec(column.label);
+            if (split) {
+                const label = auditElement("span", null, "df1-history-heading");
+                label.append(auditElement("span", split[1]), auditElement("small", split[2], "df1-history-unit"));
+                heading.append(label);
+            } else {
+                heading.textContent = column.label;
+            }
+            header.append(heading);
+        });
+        const body = table.createTBody();
+        rows.forEach(row => {
+            const line = body.insertRow();
+            columns.forEach(column => {
+                const source = history[utils.encode_cell({ r: row, c: column.index })];
+                const isDate = column.index === 0;
+                const cell = auditElement(isDate ? "th" : "td", formatValue(source, column));
+                if (isDate) cell.scope = "row";
+                else if (source?.t === "n") cell.classList.add("df1-history-number");
+                if (!df1AuditText(source)) cell.classList.add("df1-history-empty");
+                line.append(cell);
+            });
+        });
+
+        scroll.append(table);
+        content.append(scroll);
     }
 
     function renderDF1ActionPlan() {
