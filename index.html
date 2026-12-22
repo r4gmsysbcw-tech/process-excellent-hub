@@ -134,7 +134,7 @@
         /* KPI */
         .dashboard {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 20px;
         }
 
@@ -144,14 +144,13 @@
             padding: 25px;
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
         }
-/* PROCESS AUDITS HOVER EFFECT */
+/* PROCESS PERFORMANCE CARD HOVER */
 
-.process-audits-card {
+.dashboard .kpi-card {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-    cursor: pointer;
 }
 
-.process-audits-card:hover {
+.dashboard .kpi-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
 }
@@ -284,7 +283,7 @@
     <section class="hero">
 
         <h1>
-            Process Excellence
+            Process Management Center
         </h1>
 
         <p>
@@ -303,7 +302,7 @@
 
         <div class="dashboard">
 
-            <div class="kpi-card" onclick="window.location.href='10_KPIManagement/index.html'" style="cursor: pointer;">
+            <div class="kpi-card process-audits-card" onclick="window.location.href='10_KPIManagement/index.html'" style="cursor: pointer;">
                 <div class="kpi-title">
                     KPI Management Center
                 </div>
@@ -333,12 +332,33 @@
 
 
             <div class="kpi-card">
+                <div class="kpi-title">Action Center</div>
+
+                <div class="kpi-value">
+                    <svg width="40" height="40" viewBox="0 0 24 24"
+                         fill="none" stroke="#60778f" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="m3 7 2 2 4-4 M3 17l2 2 4-4 M11 6h9 M11 12h9 M11 18h9"/>
+                    </svg>
+                </div>
+
+                <div class="kpi-description">Action Tracking &amp; Follow-up</div>
+            </div>
+
+            <div class="kpi-card">
                 <div class="kpi-title">
                     Fuel Management
                 </div>
 
                 <div class="kpi-value">
-                    <img src="08_Images/fuel_management.png" alt="Fuel Management" style="width:40px; height:40px; object-fit:contain; display:inline-block;">
+                    <svg width="40" height="40" viewBox="0 0 24 24"
+                         fill="none" stroke="#60778f" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M12 22c4 0 7-2.8 7-6.8 0-2.6-1.4-5.1-3.8-7.2.2 2.6-1.2 4-2.2 4.6C13.2 8.2 11 6.7 11 2 7.2 5.1 5 9.5 5 14.2 5 18.9 8 22 12 22Z"/>
+                        <path d="M12 22c-1.7 0-3-1.3-3-3 0-1.6 1.2-2.8 3-4.5 1.8 1.7 3 2.9 3 4.5 0 1.7-1.3 3-3 3Z"/>
+                    </svg>
                 </div>
 
                 <div class="kpi-description">
