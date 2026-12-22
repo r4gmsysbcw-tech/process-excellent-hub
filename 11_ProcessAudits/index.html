@@ -550,6 +550,50 @@
         .df1-history-table tbody td { overflow-wrap: anywhere; }
         .df1-history-table tbody tr:nth-child(even) { background: #f5f9fd; }
         .df1-history-table tbody tr:last-child > * { border-bottom: 0; }
+        .df1-kiln-detail-scroll { min-width: 0; min-height: 0; overflow: auto; border: 1px solid #dbe5ef; border-radius: 8px; }
+        .df1-kiln-detail-layout { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 16px; align-items: start; min-height: 0; }
+        .df1-kiln-detail-table + .df1-kiln-detail-table { margin-top: 14px; }
+        .df1-kiln-detail-table thead { position: sticky; top: 0; z-index: 1; }
+        .df1-kiln-detail-table thead .df1-kiln-section-title { background: #fff; }
+        .df1-kiln-section-title h3 { margin: 0; font-size: 17px; }
+        @media (min-width: 769px) {
+            .workspace > #pageContent.content-card:has(> .df1-kiln-detail-layout) { display: flex; flex-direction: column; overflow: hidden; }
+            .df1-kiln-detail-layout { flex: 1; grid-template-rows: minmax(0, 1fr); }
+            .df1-kiln-detail-scroll { height: 100%; }
+            .df1-kiln-detail-panel { max-height: 100%; box-sizing: border-box; overflow: auto; }
+        }
+        @media (max-width: 768px) {
+            .df1-kiln-detail-scroll { max-height: 62vh; }
+        }
+        .df1-kiln-detail-table { width: 100%; min-width: 545px; table-layout: fixed; border-spacing: 0; font-size: 14px; }
+        .df1-kiln-detail-table thead tr:last-child th:first-child { width: 36%; }
+        .df1-kiln-detail-table thead th:nth-child(2) { width: 25%; }
+        .df1-kiln-detail-table tbody th, .df1-kiln-detail-table tbody td:nth-child(2) { overflow-wrap: anywhere; }
+        .df1-kiln-detail-table tbody tr { cursor: pointer; }
+        .df1-kiln-detail-table tbody tr:hover, .df1-kiln-detail-table tbody tr:has(.df1-kiln-detail-select[aria-pressed="true"]) { background: #e8f2fb; }
+        .df1-kiln-detail-select { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+        .df1-kiln-detail-select[aria-pressed="true"] { font-weight: bold; }
+        .df1-kiln-detail-select:focus-visible { outline: 2px solid #325f87; outline-offset: 2px; }
+        .df1-kiln-detail-panel { border: 1px solid #dbe5ef; border-radius: 8px; padding: 14px; background: #f5f9fd; overflow-wrap: anywhere; }
+        .df1-kiln-detail-panel h4 { margin: 0 0 12px; }
+        .df1-kiln-detail-panel h5 { margin: 12px 0 4px; font-size: 14px; }
+        .df1-kiln-detail-panel p { margin: 0; white-space: pre-line; }
+        .df1-kiln-detail-table td[data-tone="normal"] { background: #e7f4ed; color: #216349; font-weight: 600; }
+        .df1-kiln-detail-table td[data-tone="limit"] { background: #fff2d8; color: #765005; font-weight: 600; }
+        .df1-kiln-detail-table td[data-tone="alert"] { background: #fbece9; color: #912f2b; font-weight: 600; }
+        @media (max-width: 1160px) {
+            .df1-kiln-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+            .df1-kiln-detail-panel { order: -1; max-height: 22vh; overflow: auto; }
+        }
+        @media (min-width: 769px) and (max-width: 1160px) {
+            .df1-kiln-detail-layout { grid-template-rows: auto minmax(0, 1fr); }
+        }
+        .df1-kiln-detail-table th, .df1-kiln-detail-table td { padding: 9px 11px; text-align: left; border-bottom: 1px solid #e1e9f2; }
+        .df1-kiln-detail-table thead th { background: #e8eff6; color: #244563; }
+        .df1-kiln-detail-table tr > :nth-child(n+3) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .df1-kiln-detail-table tbody th { font-weight: normal; }
+        .df1-kiln-detail-table tbody tr:nth-child(even) { background: #f5f9fd; }
+        .df1-kiln-detail-table tbody tr:last-child > * { border-bottom: 0; }
     </style>
 </head>
 
@@ -659,7 +703,7 @@
                 });
                                 const equipmentRows = {
                     tower: [[35, "Üst kademe O₂"], [18, "Toplam kaçak hava"], [7, "Kaçak hava oranı"]],
-                    kiln: [[6, "Özgül ısı tüketimi (SHC)"], [22, "Fırın ısıl yükü"], [17, "Sekonder hava"]],
+                    kiln: [[6], [22], [17], [11], [12], [13], [14], [15], [16]],
                     cooler: [[23, "Toplam soğutma havası"], [24, "Reküperasyon verimi"], [39, "Sekonder hava sıcaklığı"]],
                     fan: [[19, "Hesaplanan ID fan debisi"], [8, "ID fan SEC"], [32, "Anlık fan gücü"]]
                 };
@@ -796,7 +840,7 @@
                         const unit = item.unit && item.cell?.t === "n" ? " " + item.unit : "";
 
                         readings.append(
-                            auditElement("dt", label),
+                            auditElement("dt", label ?? item.label),
                             auditElement("dd", value + unit)
                         );
                     });
@@ -899,6 +943,10 @@
         {
             title: "Detaylı Soğutucu Balansı",
             render: renderDF1CoolerDetail
+        },
+        {
+            title: "Proses Detayı",
+            render: renderDF1KilnDetail
         },
         {
             title: "Aksiyon Planı",
@@ -1170,12 +1218,14 @@
                 type: "array", sheets: scheduleName, cellStyles: true, sheetStubs: true
             }).Sheets[scheduleName] : null;
             const historyName = workbook.SheetNames.find(name => name.trim().toLowerCase() === "audit history");
+            const kilnDetailName = workbook.SheetNames.find(name => name.trim().toLowerCase() === "kiln detail");
             Object.assign(df1AuditState, {
                 sheet,
                 historySheet: workbook.Sheets[historyName] ?? null,
                 historyDate1904: workbook.Workbook?.WBProps?.date1904 === true,
                 coolerSheet: workbook.Sheets["cooler balance flow"] ?? null,
                 coolerDetailSheet: workbook.Sheets["Cooler balance detail"] ?? null,
+                kilnDetailSheet: kilnDetailName ? workbook.Sheets[kilnDetailName] : null,
                 actionPlanSheet: workbook.Sheets["Action Plan"] ?? null,
                 scheduleSheet,
                 filename: file.name,
@@ -1223,6 +1273,7 @@
             render === renderDF1AuditParameters ||
             render === renderDF1CoolerBalance ||
             render === renderDF1CoolerDetail ||
+            render === renderDF1KilnDetail ||
             render === renderDF1ActionPlan ||
             render === renderDF1AuditHistory
         )) {
@@ -1629,6 +1680,152 @@
 
         scroll.append(table);
         content.append(scroll);
+    }
+
+    function renderDF1KilnDetail() {
+        restoreDF1Audit();
+        const content = document.getElementById("pageContent");
+        const detail = df1AuditState.kilnDetailSheet;
+        const status = df1AuditState.busy ? "Excel okunuyor…" : [
+            df1AuditState.error,
+            df1AuditState.filename ? "Gösterilen dosya · " + df1AuditState.filename : "",
+            !detail && df1AuditState.sheet ? "Bu Excel dosyasında kiln detail sayfası bulunamadı." : ""
+        ].filter(Boolean).join(" ") || "Quick Odit Excel dosyasını Odit Parametreleri sekmesinden seçin.";
+
+        content.replaceChildren(auditElement("h2", "Proses Detayı"), auditElement("p", status, "df1-cooler-status"));
+        if (!detail || df1AuditState.busy) return;
+
+        const sections = [
+            { title: "Fırın Performansı", yearsRow: 15, first: 17, last: 39 },
+            { title: "Soğutucu Performansı", yearsRow: 40, first: 42, last: 45 }
+        ];
+        const scroll = auditElement("div", null, "df1-kiln-detail-scroll");
+        scroll.tabIndex = 0;
+        scroll.setAttribute("role", "region");
+        scroll.setAttribute("aria-label", "Fırın ve soğutucu performansı tabloları");
+
+        const number = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 });
+        const percent = new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 2 });
+        const layout = auditElement("div", null, "df1-kiln-detail-layout");
+        const panel = auditElement("aside", null, "df1-kiln-detail-panel");
+        panel.id = "df1-kiln-detail-panel";
+        panel.setAttribute("aria-label", "Seçilen proses parametresinin ayrıntıları");
+        let selected;
+
+        function showDetail(button, metric, row) {
+            selected?.setAttribute("aria-pressed", "false");
+            selected = button;
+            button.setAttribute("aria-pressed", "true");
+            const explanation = df1AuditText(detail["M" + row]);
+            const action = df1AuditText(detail["U" + row]);
+            panel.replaceChildren(
+                auditElement("h4", metric),
+                auditElement("h5", "Performans açıklaması"),
+                auditElement("p", explanation || "Excel’de açıklama yok.")
+            );
+            if (action) panel.append(auditElement("h5", "Aksiyon önerisi"), auditElement("p", action));
+        }
+
+        // Snapshot of the saved Excel results for 2024–2026.
+        const snapshotYears = { I: "2024", J: "2025", K: "2026" };
+        const snapshotTones = {
+            I17: [0.039603960396039674,"alert"], J17: [0.0769230769230769,"normal"], K17: [0.06060606060606054,"limit"],
+            I18: [0.78,"limit"], J18: [0.86,"limit"], K18: [0.78,"alert"],
+            I19: [1.22,"alert"], J19: [1.18,"alert"], K19: [1.05,"normal"],
+            I20: [0.41564999999999996,"limit"], J20: [0.32,"normal"], K20: [0.30504000000000003,"normal"],
+            I21: [0.255,"limit"], J21: [0.1951219512195122,"normal"], K21: [0.18600000000000003,"normal"],
+            I23: [950,"alert"], J23: [1130,"normal"], K23: [1281,"normal"],
+            I24: [0.12230626111175087,"limit"], J24: [0.13627021440060397,"normal"], K24: [0.13746819430742246,"limit"],
+            I25: [50.374563130991916,"limit"], J25: [52.918732986092515,"limit"], K25: [54.95406887017299,"limit"],
+            I27: [-42,"normal"], J27: [-38,"normal"], K27: [-41,"normal"],
+            I30: [18.695688859516366,"normal"], J30: [20.356875656139007,"normal"], K30: [18.561854728905068,"normal"],
+            I31: [9.176494407284375,"alert"], J31: [10.712784240129185,"alert"], K31: [9.0713096512053,"alert"],
+            I32: [8.873398757147088,"alert"], J32: [8.621119322865349,"alert"], K32: [8.717208912163676,"alert"],
+            I33: [429.81086000000005,"alert"], J33: [422.6,"alert"], K33: [417.6,"normal"],
+            I34: [868.57,"limit"], J34: [829.8,"normal"], K34: [836,"limit"],
+            I35: [16.65,"limit"], J35: [15.61,"normal"], K35: [18.49,"alert"],
+            I36: [463.7,"limit"],
+            I37: [39.59192064994003,"limit"], J37: [35.290800364845005,"normal"], K37: [36.71,"normal"],
+            I38: [5.9,"limit"], J38: [5.21,"normal"], K38: [5.36,"normal"],
+            I39: [19.5,"alert"], J39: [17.5,"normal"], K39: [18.14,"normal"],
+            I42: [1.45,"alert"], J42: [1.65,"normal"], K42: [1.83,"normal"],
+            I43: [0.65233560090702947,"alert"], J43: [0.76655782312925158,"limit"], K43: [0.81200544217687076,"normal"],
+            I44: [38.948571428571434,"limit"], J44: [40.124081632653066,"normal"], K44: [38.337306122448979,"normal"],
+            I45: [0.53716859504132231,"limit"], J45: [0.59226280991735536,"normal"], K45: [0.53716859504132231,"limit"],
+        };
+        const toneLabels = { normal: "Normal", limit: "Sınırda", alert: "Uyarı" };
+        for (const section of sections) {
+            const years = ["I", "J", "K"].flatMap(column => {
+                const label = df1AuditText(detail[column + section.yearsRow]);
+                return label ? [{ column, label, year: /\b\d{4}\b/.exec(label)?.[0] || label }] : [];
+            });
+            const rows = Array.from({ length: section.last - section.first + 1 }, (_, index) => section.first + index)
+                .filter(row => df1AuditText(detail["E" + row]) && years.some(({ column }) => {
+                    const value = df1AuditText(detail[column + row]);
+                    return value && !/^[-–—]$/.test(value);
+                }));
+            if (!years.length || !rows.length) continue;
+
+            const table = auditElement("table", null, "df1-kiln-detail-table");
+            table.setAttribute("aria-label", section.title);
+            ["36%", "25%", ...years.map(() => (39 / years.length) + "%")].forEach((width, index) => {
+                if (index === 0) table.append(auditElement("colgroup"));
+                const column = auditElement("col");
+                column.style.width = width;
+                table.firstElementChild.append(column);
+            });
+            const thead = table.createTHead();
+            const titleCell = auditElement("th", null, "df1-kiln-section-title");
+            titleCell.colSpan = 2 + years.length;
+            titleCell.append(auditElement("h3", section.title));
+            thead.insertRow().append(titleCell);
+            const header = thead.insertRow();
+            ["Parametre", "Referans kriteri", ...years.map(item => item.year)].forEach((label, index) => {
+                const cell = auditElement("th", label);
+                cell.scope = "col";
+                if (index >= 2) cell.title = years[index - 2].label;
+                header.append(cell);
+            });
+
+            const body = table.createTBody();
+            rows.forEach(row => {
+                const line = body.insertRow();
+                const metric = df1AuditText(detail["E" + row]);
+                const heading = auditElement("th");
+                heading.scope = "row";
+                const button = auditElement("button", metric, "df1-kiln-detail-select");
+                button.type = "button";
+                button.setAttribute("aria-pressed", "false");
+                button.setAttribute("aria-controls", panel.id);
+                heading.append(button);
+                line.append(heading);
+                line.addEventListener("click", () => showDetail(button, metric, row));
+                if (!selected) showDetail(button, metric, row);
+                line.insertCell().textContent = df1AuditText(detail["G" + row]) || "—";
+                years.forEach(({ column, year }) => {
+                    const address = column + row;
+                    const cell = detail[address];
+                    const formatter = metric.includes("%") ? percent : number;
+                    const display = line.insertCell();
+                    display.textContent = cell?.t === "n" && Number.isFinite(cell.v)
+                        ? formatter.format(cell.v) : df1AuditText(cell) || "—";
+                    const snapshot = year === snapshotYears[column] ? snapshotTones[address] : null;
+                    const tone = snapshot && cell?.t === "n" && Math.abs(cell.v - snapshot[0]) < 1e-9 ? snapshot[1] : null;
+                    if (tone) {
+                        display.dataset.tone = tone;
+                        display.title = toneLabels[tone];
+                        display.setAttribute("aria-label", display.textContent + " · " + toneLabels[tone]);
+                    }
+                });
+            });
+            scroll.append(table);
+        }
+        if (!scroll.childElementCount) {
+            content.append(auditElement("p", "Excel’de gösterilecek proses performansı kaydı bulunamadı."));
+            return;
+        }
+        layout.append(scroll, panel);
+        content.append(layout);
     }
 
     function renderDF1ActionPlan() {
@@ -2486,6 +2683,9 @@
 
                 const statusCell = tableRow.insertCell();
                 const shcHigh = row === 6 && item.cell?.t === "n" && item.cell.v > 855;
+                const isCombustionAirCoverage = row === 29;
+                const combustionAirRatio = isCombustionAirCoverage && item.cell?.t === "n" && Number.isFinite(item.cell.v) ? item.cell.v : null;
+                const hasCombustionAirStatus = combustionAirRatio !== null && combustionAirRatio !== 1;
                 const isExcessAir = row === 16;
                 const hasExcessAirValue = isExcessAir && item.cell?.t === "n";
                 const secondaryAirLow = row === 17 && item.cell?.t === "n" && item.cell.v < 0.9;
@@ -2496,12 +2696,16 @@
                 const idFanSecTone = row === 8 ? df1IdFanSecTone(item.cell) : null;
                 const kilnHeatTone = row === 22 ? df1KilnHeatTone(item.cell) : null;
 
-                if (kilnHeatTone !== null || shcHigh || idFanSecTone !== null || secondaryAirLow || falseAir !== null || idFanFlowHigh || burnerCapacityExceeded || hasExcessAirValue || (!isExcessAir && item.warning)) {
+                if (kilnHeatTone !== null || shcHigh || idFanSecTone !== null || secondaryAirLow || falseAir !== null || idFanFlowHigh || burnerCapacityExceeded || hasExcessAirValue || hasCombustionAirStatus || (!isExcessAir && !isCombustionAirCoverage && item.warning)) {
                     const labels = { alert: "Uyarı", limit: "Sınırda", normal: "Normal" };
                     let tone = item.tone;
                     let statusLabel = labels[tone];
 
-                    if (kilnHeatTone !== null) {
+                    if (hasCombustionAirStatus) {
+                        const sufficient = combustionAirRatio > 1;
+                        tone = sufficient ? "normal" : "alert";
+                        statusLabel = sufficient ? "Yanma için yeterli" : "Yanma için yetersiz";
+                    } else if (kilnHeatTone !== null) {
                         tone = kilnHeatTone;
                         statusLabel = tone === "alert" ? "Isıl Yük Yüksek" : "Isıl Yük " + labels[tone];
                     } else if (shcHigh) {
