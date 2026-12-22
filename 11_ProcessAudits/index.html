@@ -544,9 +544,7 @@
         .df1-history-chart circle { stroke: white; stroke-width: 1.4; cursor: help; }
         .df1-history-chart circle:hover, .df1-history-chart circle:focus-visible { stroke: #183652; stroke-width: 2; }
         .df1-history-chart figcaption { min-height: 1.3em; margin-top: 6px; color: #244563; font-size: 12px; }
-        .df1-history-table td[data-tone="normal"] { background: #e7f4ed; color: #216349; font-weight: 600; }
-        .df1-history-table td[data-tone="limit"] { background: #fff2d8; color: #765005; font-weight: 600; }
-        .df1-history-table td[data-tone="alert"] { background: #fbece9; color: #912f2b; font-weight: 600; }
+        .df1-history-table .audit-badge { padding: 2px 6px; font-size: inherit; font-weight: 600; }
         .df1-history-table tbody td { overflow-wrap: anywhere; }
         .df1-history-table tbody tr:nth-child(even) { background: #f5f9fd; }
         .df1-history-table tbody tr:last-child > * { border-bottom: 0; }
@@ -578,9 +576,7 @@
         .df1-kiln-detail-panel h4 { margin: 0 0 12px; }
         .df1-kiln-detail-panel h5 { margin: 12px 0 4px; font-size: 14px; }
         .df1-kiln-detail-panel p { margin: 0; white-space: pre-line; }
-        .df1-kiln-detail-table td[data-tone="normal"] { background: #e7f4ed; color: #216349; font-weight: 600; }
-        .df1-kiln-detail-table td[data-tone="limit"] { background: #fff2d8; color: #765005; font-weight: 600; }
-        .df1-kiln-detail-table td[data-tone="alert"] { background: #fbece9; color: #912f2b; font-weight: 600; }
+        .df1-kiln-detail-table .audit-badge { padding: 2px 6px; font-size: inherit; font-weight: 600; }
         @media (max-width: 1160px) {
             .df1-kiln-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
             .df1-kiln-detail-panel { order: -1; max-height: 22vh; overflow: auto; }
@@ -1668,9 +1664,12 @@
                     cell.classList.add("df1-history-number");
                     const tone = Number.isFinite(source.v) ? rules.get(column.label)?.(source, row) : null;
                     if (tone) {
-                        cell.dataset.tone = tone;
-                        cell.title = tones[tone];
-                        cell.setAttribute("aria-label", cell.textContent + " · " + tones[tone]);
+                        const value = cell.textContent;
+                        const badge = auditElement("span", value, "audit-badge");
+                        badge.dataset.tone = tone;
+                        badge.title = tones[tone];
+                        cell.setAttribute("aria-label", value + " · " + tones[tone]);
+                        cell.replaceChildren(badge);
                     }
                 }
                 if (!df1AuditText(source)) cell.classList.add("df1-history-empty");
@@ -1812,9 +1811,12 @@
                     const snapshot = year === snapshotYears[column] ? snapshotTones[address] : null;
                     const tone = snapshot && cell?.t === "n" && Math.abs(cell.v - snapshot[0]) < 1e-9 ? snapshot[1] : null;
                     if (tone) {
-                        display.dataset.tone = tone;
-                        display.title = toneLabels[tone];
-                        display.setAttribute("aria-label", display.textContent + " · " + toneLabels[tone]);
+                        const value = display.textContent;
+                        const badge = auditElement("span", value, "audit-badge");
+                        badge.dataset.tone = tone;
+                        badge.title = toneLabels[tone];
+                        display.setAttribute("aria-label", value + " · " + toneLabels[tone]);
+                        display.replaceChildren(badge);
                     }
                 });
             });
