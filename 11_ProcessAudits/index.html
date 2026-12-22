@@ -535,7 +535,8 @@
         .df1-history-chart { min-width: 0; margin: 0; padding: 12px; border: 1px solid #dbe5ef; border-radius: 8px; background: white; }
         .df1-history-chart h3 { margin: 0; font-size: 16px; }
         .df1-history-chart small { display: block; margin-top: 3px; color: #526579; font-size: 12px; font-weight: normal; }
-        .df1-history-chart svg { display: block; width: 100%; height: auto; max-height: 187px; margin-top: 5px; }
+        .df1-history-chart svg { display: block; width: 100%; height: auto; max-height: 245px; margin-top: 5px; }
+        .df1-history-chart .history-date-tick { stroke: #a9bacb; }
         .df1-history-chart line { stroke: #e0e9f1; }
         .df1-history-chart .history-threshold { stroke: #8a9bb0; stroke-dasharray: 3 3; }
         .df1-history-chart path { fill: none; stroke: #577997; stroke-width: 1.8; }
@@ -1541,12 +1542,30 @@
                 return command + x(point.time) + " " + y(point.value);
             });
             svg.append(chartElement("path", { d: path.join(" ") }));
-            if (duration) {
-                svg.append(chartElement("text", { x: left, y: 137 }, firstDate.label));
-                svg.append(chartElement("text", { x: right, y: 137, "text-anchor": "end" }, lastDate.label));
-            } else {
-                svg.append(chartElement("text", { x: x(firstDate.time), y: 137, "text-anchor": "middle" }, firstDate.label));
-            }
+            const uniqueDates = [...new Map(dates.map(date => [date.time, date])).values()];
+            const orderedLabels = uniqueDates.length < 2 ? uniqueDates
+                : [uniqueDates[0], uniqueDates.at(-1), ...uniqueDates.slice(1, -1)];
+            const labelRows = [[], [], []];
+            let usedRows = 1;
+
+            orderedLabels.forEach(date => {
+                const tickX = x(date.time);
+                const labelX = Math.max(29, Math.min(311, tickX));
+                const row = labelRows.findIndex(positions => positions.every(position => Math.abs(labelX - position) >= 57));
+                const labelY = bottom + 19 + row * 14;
+                const tick = chartElement("line", {
+                    x1: tickX, x2: tickX, y1: bottom, y2: row < 0 ? bottom + 5 : labelY - 11,
+                    class: "history-date-tick"
+                });
+                tick.append(chartElement("title", {}, date.label));
+                svg.append(tick);
+                if (row < 0) return;
+
+                labelRows[row].push(labelX);
+                usedRows = Math.max(usedRows, row + 1);
+                svg.append(chartElement("text", { x: labelX, y: labelY, "text-anchor": "middle" }, date.label));
+            });
+            svg.setAttribute("viewBox", "0 0 340 " + (147 + (usedRows - 1) * 14));
 
             const describe = point => [point.label, show(point.value), tones[point.tone]].filter(Boolean).join(" · ");
             const latest = describe(measured.at(-1));
