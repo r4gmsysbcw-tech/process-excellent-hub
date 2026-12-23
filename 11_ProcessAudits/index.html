@@ -1507,82 +1507,6 @@ cell.append(auditElement("span", value.replace(/^[x×]$/i, ""), "schedule-text")
         return df1PdfLibraries;
     }
 
-    async function saveDF1HistoryPdf(content, button) {
-        button.disabled = true;
-        button.textContent = "PDF hazırlanıyor…";
-        try {
-            await loadDF1PdfLibraries();
-            if (!button.isConnected) return;
-
-            const rowEnds = [];
-            let cssHeight = 0;
-            const canvas = await window.html2canvas(content, {
-                scale: 2,
-                windowWidth: 1600,
-                scrollX: 0,
-                scrollY: 0,
-                logging: false,
-                onclone: doc => {
-                    const page = doc.getElementById("pageContent");
-                    const table = page.querySelector(".df1-history-table");
-                    if (!table) throw new Error("Odit Geçmişi tablosu bulunamadı.");
-                    const workspace = page.closest(".workspace");
-                    Object.assign(workspace.style, { height: "auto", overflow: "visible" });
-                    Object.assign(page.style, {
-                        width: "1460px", maxWidth: "none", height: "auto",
-                        maxHeight: "none", overflow: "visible", flex: "none"
-                    });
-                    page.scrollTop = 0;
-                    const scroll = table.parentElement;
-                    scroll.style.overflow = "visible";
-                    scroll.scrollLeft = 0;
-                    page.querySelector(".audit-print-button")?.remove();
-                    const charts = page.querySelector(".df1-history-charts");
-                    if (charts) charts.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
-
-                    // Preserve chart styling when the PDF renderer serializes an inline SVG.
-                    const properties = ["fill", "stroke", "stroke-width", "stroke-dasharray", "font-size", "font-family", "font-weight"];
-                    page.querySelectorAll(".df1-history-chart svg :is(text, path, line, circle)").forEach(shape => {
-                        const style = doc.defaultView.getComputedStyle(shape);
-                        properties.forEach(property => shape.style.setProperty(property, style.getPropertyValue(property)));
-                    });
-                    const bounds = page.getBoundingClientRect();
-                    cssHeight = bounds.height;
-                    table.querySelectorAll("tbody tr").forEach(row => {
-                        rowEnds.push(row.getBoundingClientRect().bottom - bounds.top);
-                    });
-                }
-            });
-
-            const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
-            const margin = 8;
-            const width = pdf.internal.pageSize.getWidth() - 2 * margin;
-            const availableHeight = pdf.internal.pageSize.getHeight() - 2 * margin;
-            const pagePixels = Math.floor(availableHeight * canvas.width / width);
-            if (!pagePixels || !canvas.height) throw new Error("PDF için görüntü oluşturulamadı.");
-            const boundaries = rowEnds.map(end => Math.ceil(end * canvas.height / (cssHeight || canvas.height)));
-            let start = 0;
-            while (start < canvas.height) {
-                const limit = Math.min(start + pagePixels, canvas.height);
-                const end = limit === canvas.height ? limit
-                    : boundaries.findLast(rowEnd => rowEnd > start && rowEnd <= limit) ?? limit;
-                const slice = document.createElement("canvas");
-                slice.width = canvas.width;
-                slice.height = end - start;
-                slice.getContext("2d").drawImage(canvas, 0, start, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
-                if (start) pdf.addPage();
-                pdf.addImage(slice.toDataURL("image/png"), "PNG", margin, margin, width, slice.height * width / canvas.width);
-                start = end;
-            }
-            pdf.save("Kiln-1-Odit-Gecmisi.pdf");
-        } catch {
-            window.alert("Odit Geçmişi PDF’i hazırlanamadı. Sayfayı açık tutup tekrar deneyin.");
-        } finally {
-            button.textContent = "PDF olarak kaydet";
-            button.disabled = false;
-        }
-    }
-
     function renderDF1AuditHistory() {
         restoreDF1Audit();
         const content = document.getElementById("pageContent");
@@ -1593,9 +1517,7 @@ cell.append(auditElement("span", value.replace(/^[x×]$/i, ""), "schedule-text")
             !history && df1AuditState.sheet ? "Bu Excel dosyasında Audit History sayfası bulunamadı." : ""
         ].filter(Boolean).join(" ") || "Quick Odit Excel dosyasını Odit Parametreleri sekmesinden seçin.";
 
-        const toolbar = auditElement("div", null, "audit-toolbar");
-        toolbar.append(auditElement("h2", "Odit Geçmişi"));
-        content.replaceChildren(toolbar, auditElement("p", status, "df1-cooler-status"));
+        content.replaceChildren(auditElement("h2", "Odit Geçmişi"), auditElement("p", status, "df1-cooler-status"));
         if (df1AuditState.busy || !history) return;
 
         const { utils, SSF } = window.XLSX;
@@ -1845,10 +1767,6 @@ cell.append(auditElement("span", value.replace(/^[x×]$/i, ""), "schedule-text")
 
         scroll.append(table);
         content.append(scroll);
-        const pdfButton = auditElement("button", "PDF olarak kaydet", "audit-print-button");
-        pdfButton.type = "button";
-        pdfButton.addEventListener("click", () => saveDF1HistoryPdf(content, pdfButton));
-        toolbar.append(pdfButton);
     }
 
     function renderDF1KilnDetail() {
