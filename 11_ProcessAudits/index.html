@@ -1435,6 +1435,114 @@ cell.append(auditElement("span", value.replace(/^[x×]$/i, ""), "schedule-text")
         return date.toISOString().slice(0, 10);
     }
 
+    let df1PdfLibraries;
+    function loadDF1PdfLibraries() {
+        function loadScript(url, isReady) {
+            if (isReady()) return Promise.resolve();
+            return new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = url;
+                script.onload = () => {
+                    if (isReady()) resolve();
+                    else reject(new Error("PDF bileşeni başlatılamadı."));
+                };
+                script.onerror = () => {
+                    script.remove();
+                    reject(new Error("PDF bileşeni yüklenemedi."));
+                };
+                document.head.append(script);
+            });
+        }
+        if (!df1PdfLibraries) {
+            df1PdfLibraries = Promise.all([
+                loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+                    () => typeof window.html2canvas === "function"),
+                loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js",
+                    () => typeof window.jspdf?.jsPDF === "function")
+            ]).catch(error => {
+                df1PdfLibraries = null;
+                throw error;
+            });
+        }
+        return df1PdfLibraries;
+    }
+
+    async function saveDF1HistoryPdf(content, button) {
+        button.disabled = true;
+        button.textContent = "PDF hazırlanıyor…";
+        try {
+            await loadDF1PdfLibraries();
+            if (!button.isConnected) return;
+
+            const rowEnds = [];
+            let cssHeight = 0;
+            const canvas = await window.html2canvas(content, {
+                scale: 2,
+                windowWidth: 1600,
+                scrollX: 0,
+                scrollY: 0,
+                logging: false,
+                onclone: doc => {
+                    const page = doc.getElementById("pageContent");
+                    const table = page.querySelector(".df1-history-table");
+                    if (!table) throw new Error("Odit Geçmişi tablosu bulunamadı.");
+                    const workspace = page.closest(".workspace");
+                    Object.assign(workspace.style, { height: "auto", overflow: "visible" });
+                    Object.assign(page.style, {
+                        width: "1460px", maxWidth: "none", height: "auto",
+                        maxHeight: "none", overflow: "visible", flex: "none"
+                    });
+                    page.scrollTop = 0;
+                    const scroll = table.parentElement;
+                    scroll.style.overflow = "visible";
+                    scroll.scrollLeft = 0;
+                    page.querySelector(".audit-print-button")?.remove();
+                    const charts = page.querySelector(".df1-history-charts");
+                    if (charts) charts.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
+
+                    // Preserve chart styling when the PDF renderer serializes an inline SVG.
+                    const properties = ["fill", "stroke", "stroke-width", "stroke-dasharray", "font-size", "font-family", "font-weight"];
+                    page.querySelectorAll(".df1-history-chart svg :is(text, path, line, circle)").forEach(shape => {
+                        const style = doc.defaultView.getComputedStyle(shape);
+                        properties.forEach(property => shape.style.setProperty(property, style.getPropertyValue(property)));
+                    });
+                    const bounds = page.getBoundingClientRect();
+                    cssHeight = bounds.height;
+                    table.querySelectorAll("tbody tr").forEach(row => {
+                        rowEnds.push(row.getBoundingClientRect().bottom - bounds.top);
+                    });
+                }
+            });
+
+            const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
+            const margin = 8;
+            const width = pdf.internal.pageSize.getWidth() - 2 * margin;
+            const availableHeight = pdf.internal.pageSize.getHeight() - 2 * margin;
+            const pagePixels = Math.floor(availableHeight * canvas.width / width);
+            if (!pagePixels || !canvas.height) throw new Error("PDF için görüntü oluşturulamadı.");
+            const boundaries = rowEnds.map(end => Math.ceil(end * canvas.height / (cssHeight || canvas.height)));
+            let start = 0;
+            while (start < canvas.height) {
+                const limit = Math.min(start + pagePixels, canvas.height);
+                const end = limit === canvas.height ? limit
+                    : boundaries.findLast(rowEnd => rowEnd > start && rowEnd <= limit) ?? limit;
+                const slice = document.createElement("canvas");
+                slice.width = canvas.width;
+                slice.height = end - start;
+                slice.getContext("2d").drawImage(canvas, 0, start, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+                if (start) pdf.addPage();
+                pdf.addImage(slice.toDataURL("image/png"), "PNG", margin, margin, width, slice.height * width / canvas.width);
+                start = end;
+            }
+            pdf.save("Kiln-1-Odit-Gecmisi.pdf");
+        } catch {
+            window.alert("Odit Geçmişi PDF’i hazırlanamadı. Sayfayı açık tutup tekrar deneyin.");
+        } finally {
+            button.textContent = "PDF olarak kaydet";
+            button.disabled = false;
+        }
+    }
+
     function renderDF1AuditHistory() {
         restoreDF1Audit();
         const content = document.getElementById("pageContent");
@@ -1445,7 +1553,9 @@ cell.append(auditElement("span", value.replace(/^[x×]$/i, ""), "schedule-text")
             !history && df1AuditState.sheet ? "Bu Excel dosyasında Audit History sayfası bulunamadı." : ""
         ].filter(Boolean).join(" ") || "Quick Odit Excel dosyasını Odit Parametreleri sekmesinden seçin.";
 
-        content.replaceChildren(auditElement("h2", "Odit Geçmişi"), auditElement("p", status, "df1-cooler-status"));
+        const toolbar = auditElement("div", null, "audit-toolbar");
+        toolbar.append(auditElement("h2", "Odit Geçmişi"));
+        content.replaceChildren(toolbar, auditElement("p", status, "df1-cooler-status"));
         if (df1AuditState.busy || !history) return;
 
         const { utils, SSF } = window.XLSX;
@@ -1485,22 +1595,32 @@ cell.append(auditElement("span", value.replace(/^[x×]$/i, ""), "schedule-text")
         }
 
         const tones = { normal: "Normal", limit: "Sınırda", alert: "Uyarı" };
-        function leakTone(cell) {
-            if (cell?.t !== "n" || !Number.isFinite(cell.v)) return null;
-            if (cell.v <= 0.14) return "normal";
-            return cell.v <= 0.20 ? "limit" : "alert";
+        const leakMetrics = new Set(["Toplam Kaçak Hava (Nm³/kgck)", "Kaçak Hava Oranı (%)"]);
+        const trendLabels = { normal: "Düşüş", limit: "Değişim yok", alert: "Artış" };
+        const leakTrends = new Map();
+        for (const column of columns.filter(item => leakMetrics.has(item.label))) {
+            const trends = new Map();
+            let previous;
+            for (const row of rows) {
+                if (!df1HistoryDate(history["A" + (row + 1)])) continue;
+                const cell = history[utils.encode_cell({ r: row, c: column.index })];
+                if (cell?.t !== "n" || !Number.isFinite(cell.v)) continue;
+                if (previous !== undefined) {
+                    const change = cell.v - previous;
+                    trends.set(row, Math.abs(change) < 1e-9 ? "limit" : change < 0 ? "normal" : "alert");
+                }
+                previous = cell.v;
+            }
+            leakTrends.set(column.label, trends);
         }
+        const labelsFor = metric => leakMetrics.has(metric) ? trendLabels : tones;
         const rules = new Map([
             ["SHC (kcal/kgck)", cell => {
                 if (cell.v < 805 || cell.v > 855) return "alert";
                 return cell.v < 850 ? "normal" : "limit";
             }],
             ["ID Fan SEC (kWh/tck)", df1IdFanSecTone],
-            ["Toplam Kaçak Hava (Nm³/kgck)", leakTone],
-            ["Kaçak Hava Oranı (%)", (cell, row) => {
-                const amount = columns.find(column => column.label === "Toplam Kaçak Hava (Nm³/kgck)");
-                return amount ? leakTone(history[utils.encode_cell({ r: row, c: amount.index })]) : null;
-            }],
+            ...[...leakMetrics].map(metric => [metric, (_cell, row) => leakTrends.get(metric)?.get(row)]),
             ["Excess Air (%)", cell => cell.v < 0.07 ? "alert" : "normal"],
             ["Sekonder Hava (Nm³/kgck)", cell => cell.v < 0.9 ? "alert" : "normal"],
             ["Fırın Isıl Yükü (MW/m²)", df1KilnHeatTone],
@@ -1619,7 +1739,7 @@ cell.append(auditElement("span", value.replace(/^[x×]$/i, ""), "schedule-text")
             });
             svg.setAttribute("viewBox", "0 0 340 " + (147 + (usedRows - 1) * 14));
 
-            const describe = point => [point.label, show(point.value), tones[point.tone]].filter(Boolean).join(" · ");
+            const describe = point => [point.label, show(point.value), labelsFor(key)[point.tone]].filter(Boolean).join(" · ");
             const latest = describe(measured.at(-1));
             caption.textContent = latest;
             measured.forEach(point => {
@@ -1672,8 +1792,9 @@ cell.append(auditElement("span", value.replace(/^[x×]$/i, ""), "schedule-text")
                         const value = cell.textContent;
                         const badge = auditElement("span", value, "audit-badge");
                         badge.dataset.tone = tone;
-                        badge.title = tones[tone];
-                        cell.setAttribute("aria-label", value + " · " + tones[tone]);
+                        const label = labelsFor(column.label)[tone];
+                        badge.title = label;
+                        cell.setAttribute("aria-label", value + " · " + label);
                         cell.replaceChildren(badge);
                     }
                 }
@@ -1684,6 +1805,10 @@ cell.append(auditElement("span", value.replace(/^[x×]$/i, ""), "schedule-text")
 
         scroll.append(table);
         content.append(scroll);
+        const pdfButton = auditElement("button", "PDF olarak kaydet", "audit-print-button");
+        pdfButton.type = "button";
+        pdfButton.addEventListener("click", () => saveDF1HistoryPdf(content, pdfButton));
+        toolbar.append(pdfButton);
     }
 
     function renderDF1KilnDetail() {
@@ -2496,35 +2621,8 @@ cell.append(auditElement("span", value.replace(/^[x×]$/i, ""), "schedule-text")
             printButton.disabled = true;
             printButton.textContent = "PDF hazırlanıyor…";
 
-            const loadScript = (url, isReady) => {
-                if (isReady()) return Promise.resolve();
-
-                return new Promise((resolve, reject) => {
-                    const script = document.createElement("script");
-                    script.src = url;
-                    script.onload = () => {
-                        if (isReady()) resolve();
-                        else reject(new Error("PDF bileşeni başlatılamadı."));
-                    };
-                    script.onerror = () => {
-                        script.remove();
-                        reject(new Error("PDF bileşeni yüklenemedi."));
-                    };
-                    document.head.append(script);
-                });
-            };
-
             try {
-                await Promise.all([
-                    loadScript(
-                        "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-                        () => typeof window.html2canvas === "function"
-                    ),
-                    loadScript(
-                        "https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js",
-                        () => typeof window.jspdf?.jsPDF === "function"
-                    )
-                ]);
+                await loadDF1PdfLibraries();
 
                 const layout = content.closest(".layout");
                 const canvas = await window.html2canvas(layout, {
