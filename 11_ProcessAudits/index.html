@@ -28,7 +28,8 @@
         .sidebar {
             width: 270px;
             flex-shrink: 0;
-            background: #172d44;
+            background: rgba(18, 43, 73, 0.80);
+            backdrop-filter: blur(10px);
             color: white;
             display: flex;
             flex-direction: column;
@@ -498,7 +499,11 @@
             overflow: auto;
             border: 1px solid #dbe5ef;
         }
-        .df1-schedule-table { border-spacing: 0; font-size: 13px; }
+.df1-schedule-table {
+    border-spacing: 0;
+    font-size: 12px;
+    font-family: "Bahnschrift", "Segoe UI", sans-serif;
+}
         .df1-schedule-table th, .df1-schedule-table td { padding: 4px 6px; border-right: 1px solid #dbe5ef; border-bottom: 1px solid #dbe5ef; }
         .df1-schedule-table tbody th, .df1-schedule-table tbody td { box-sizing: border-box; height: 35px; vertical-align: middle; }
         .df1-schedule-table .schedule-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 13px; }
@@ -1389,7 +1394,7 @@
                 const planned = fill?.patternType === "solid";
                 const cell = line.insertCell();
                 cell.className = "schedule-week";
-                cell.append(auditElement("span", value || (planned ? "×" : ""), "schedule-text"));
+cell.append(auditElement("span", value.replace(/^[x×]$/i, ""), "schedule-text"));
                 if (!planned) {
                     if (value) cell.title = value;
                     return;
