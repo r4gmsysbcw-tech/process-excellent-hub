@@ -867,6 +867,7 @@ body.overview-theme:not(.main-kpi-page):not(.kpi-summary-page) #kiln {
     border-color: rgba(88, 104, 83, 0.16);
     box-shadow: 0 12px 28px rgba(45, 54, 40, 0.08);
 }
+body:not(.kpi-summary-page) #summaryMailDraft,
 body:not(.kpi-summary-page) #summaryExportPdf {
     display: none;
 }
@@ -993,6 +994,38 @@ body:not(.kpi-summary-page) #summaryExportPdf {
 </div>
                 </div>
 <div class="summary-actions">
+    <a class="button" id="summaryMailDraft"
+        href="https://outlook.office.com/mail/deeplink/compose"
+        target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+        E-posta Taslağı Aç
+    </a>
+<script>
+document.getElementById("summaryMailDraft").addEventListener("click", function () {
+    const total = document.getElementById("summaryAllCount").textContent.trim();
+    const target = document.getElementById("summaryTargetCount").textContent.trim();
+    const watch = document.getElementById("summaryWatchCount").textContent.trim();
+    const action = document.getElementById("summaryActionCount").textContent.trim();
+
+    const subject = "KPI Özeti | Genel performans değerlendirmesi";
+    const body = [
+        "Merhaba,",
+        "",
+        "KPI Özeti raporunu ekte paylaşıyorum.",
+        "",
+        "Değerlendirilen KPI: " + total,
+        "Hedef içinde: " + target,
+        "İzle: " + watch,
+        "Aksiyon gerekli: " + action,
+        "",
+        "Aksiyon gereken göstergeleri öncelikli olarak değerlendirmenizi rica ederim.",
+        "",
+        "İyi çalışmalar,",
+        "Process Management Center"
+    ].join("\r\n");
+
+    this.href = this.href.split("?")[0] + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+});
+</script>
 
     <button class="button" type="button" id="summaryToggleImportButton"
         style="display: none;">
