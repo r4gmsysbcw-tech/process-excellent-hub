@@ -18,6 +18,8 @@
         table { width: 100%; border-collapse: separate; border-spacing: 0; }
         th, td { padding: 13px; text-align: center; vertical-align: middle; border-right: 1px solid #dce4ef; }
         th { min-width: 115px; background: #e7eef8; font-size: 13px; border-bottom: 1px solid #dce4ef; }
+        main:has(.investments) { max-width: 1672px; }
+        .sheet:has(.investments) { max-height: calc(68vh + 34px); max-height: calc(68dvh + 34px); }
         .investments th:nth-child(2) { min-width: 230px; }
         .actions th:first-child, .actions td:first-child:not([colspan]) {
             position: sticky; left: 0; z-index: 1; min-width: 230px; box-shadow: 2px 0 4px #172a4226;
