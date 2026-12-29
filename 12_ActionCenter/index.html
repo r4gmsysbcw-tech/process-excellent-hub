@@ -47,6 +47,19 @@
         #formulaDialog h2 { margin-top: 0; }
         #formulaText { white-space: pre-wrap; overflow-wrap: anywhere; background: #f1f4f8; padding: 12px; border-radius: 6px; }
         .sort-button { padding: 2px 4px; border: 0; background: transparent; color: #244d76; font: inherit; cursor: pointer; }
+        .action-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .action-filters[hidden] { display: none; }
+        .action-filters input, .action-filters select {
+            max-width: 100%; padding: 8px 11px; border: 1px solid #d1dcea;
+            border-radius: 7px; background: white; color: inherit; font: inherit;
+        }
+        .actions .description-column { min-width: 220px; }
+        .actions td { padding: 9px 12px; font-size: 14px; line-height: 1.35; }
+        .description-toggle {
+            padding: 0; border: 0; font: inherit; text-align: center; color: #244d76;
+            background: none; white-space: pre-line; overflow-wrap: anywhere;
+            text-decoration: underline dotted; cursor: pointer;
+        }
     </style>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
@@ -68,6 +81,10 @@
             <a href="#intermediate">Yarı Mamul Aksiyon</a>
             <a href="#grinding">Öğütme Aksiyon</a>
         </nav>
+        <form class="action-filters" id="actionFilters" hidden>
+            <input name="search" type="search" placeholder="Aksiyon ara…" aria-label="Aksiyon ara">
+            <select name="group" aria-label="Ünite grubu"></select>
+        </form>
         <div class="sheet" role="region" tabindex="0">
             <table>
                 <thead><tr id="actionColumns"></tr></thead>
@@ -261,15 +278,29 @@
             return direction * (a - b);
         }
 
+        function priorityColor(text) {
+            return {
+                high: "priority-high", medium: "priority-medium", low: "priority-low",
+                yüksek: "priority-high", orta: "priority-medium", düşük: "priority-low"
+            }[normalized(text)];
+        }
+
+        function completionColor(number) {
+            if (!Number.isFinite(number)) return "";
+            if (number <= 0) return "priority-high";
+            return number >= 1 ? "priority-low" : "priority-medium";
+        }
+
+        function appendBadge(cell, text, color) {
+            const badge = document.createElement("span");
+            badge.className = "value-badge " + color;
+            badge.textContent = text;
+            cell.appendChild(badge);
+        }
+
         function investmentColor(index, value, costRange) {
-            if (index === 0) {
-                return { high: "priority-high", medium: "priority-medium", low: "priority-low",
-                    yüksek: "priority-high", orta: "priority-medium", düşük: "priority-low" }[normalized(value.text)];
-            }
-            if (index === 7 && Number.isFinite(value.number)) {
-                if (value.number <= 0) return "priority-high";
-                return value.number >= 1 ? "priority-low" : "priority-medium";
-            }
+            if (index === 0) return priorityColor(value.text);
+            if (index === 7) return completionColor(value.number);
             if (index === 2 && Number.isFinite(value.number)) {
                 const [min, max] = costRange;
                 if (min === max) return "priority-medium";
@@ -300,19 +331,114 @@
 
             const color = investmentColor(index, value, costRange);
             if (color && value.text) {
-                const badge = document.createElement("span");
-                badge.className = "value-badge " + color;
-                badge.textContent = value.text;
-                cell.appendChild(badge);
+                appendBadge(cell, value.text, color);
             } else {
                 cell.textContent = value.text;
             }
         }
 
+
+        const actionLayouts = {
+            intermediate: { progress: 9, visibleColumns: 15, groupByMainUnit: true, description: new Set([0, 2, 3, 7, 8]) },
+            grinding: { progress: 10, visibleColumns: 12, groupByMainUnit: true, description: new Set([0, 2, 3, 7, 8, 9]) }
+        };
+        const actionFilters = document.getElementById("actionFilters");
+        const { search, group } = actionFilters.elements;
+        let filteredSheet = null;
+
+
+        function mainUnitLabel(text) {
+            const key = normalized(text).normalize("NFD").replace(/\p{Mark}/gu, "").replace(/ı/g, "i");
+            const match = /^(doner firin|farin(?: degirmeni)?|komur(?: degirmeni)?|cimento degirmeni|cm)\s*(\d+)\b/.exec(key);
+            if (!match) return text;
+
+            const type = match[1] === "cm" ? "cimento" : match[1].split(" ")[0];
+            const labels = { doner: "Döner Fırın", farin: "Farin Değirmeni", komur: "Kömür Değirmeni", cimento: "Çimento Değirmeni" };
+            return labels[type] + " " + match[2];
+        }
+
+        function actionGroupLabel(row, layout) {
+            const text = row[1].text;
+            return layout.groupByMainUnit ? mainUnitLabel(text) : text;
+        }
+
+        function fillActionFilter(select, rows, layout, label) {
+            const previous = select.value;
+            const options = new Map();
+            for (const row of rows) {
+                const text = actionGroupLabel(row, layout);
+                if (text && !options.has(normalized(text))) options.set(normalized(text), text);
+            }
+            select.replaceChildren(new Option(label, ""), ...[...options]
+                .sort((a, b) => a[1].localeCompare(b[1], "tr"))
+                .map(([value, text]) => new Option(text, value)));
+            if (options.has(previous)) select.value = previous;
+        }
+
+        function updateActionFilters(sheet) {
+            const layout = actionLayouts[sheet];
+            const rows = importedSheets?.[sheet] ?? [];
+            actionFilters.hidden = !layout || rows.length === 0;
+            if (actionFilters.hidden) return;
+            if (filteredSheet !== sheet) {
+                search.value = "";
+                group.value = "";
+                filteredSheet = sheet;
+            }
+            fillActionFilter(group, rows, layout, "Tüm ünite grupları");
+        }
+
+        function filterActionRows(rows, layout, filters) {
+            const query = normalized(filters.search);
+            return rows.filter((row) =>
+                (!filters.group || normalized(actionGroupLabel(row, layout)) === filters.group) &&
+                (!query || row.slice(0, layout.visibleColumns).some((cell) => normalized(cell.text).includes(query)))
+            );
+        }
+
+        function addActionValue(cell, value, index, layout) {
+            const color = index === 4 ? priorityColor(value.text)
+                : index === layout.progress ? completionColor(value.number)
+                : (index === 5 || index === 6) && Number.isFinite(value.number) ? "priority-low" : "";
+            if (color) {
+                appendBadge(cell, value.text, color);
+                return;
+            }
+            if (!layout.description.has(index)) {
+                cell.textContent = value.text;
+                return;
+            }
+
+            const summary = value.text.replace(/\s+/g, " ");
+            if (summary.length <= 95) {
+                cell.textContent = summary;
+                return;
+            }
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "description-toggle";
+            const shortened = summary.slice(0, 95).replace(/\s+\S*$/, "") + "…";
+            button.textContent = shortened;
+            button.setAttribute("aria-expanded", "false");
+            button.title = "Açıklamayı genişlet veya daralt";
+            button.addEventListener("click", () => {
+                const expanded = button.getAttribute("aria-expanded") === "true";
+                button.setAttribute("aria-expanded", String(!expanded));
+                button.textContent = expanded ? shortened : value.text;
+            });
+            cell.appendChild(button);
+        }
+
+        actionFilters.addEventListener("input", () => renderActionRows(filteredSheet));
+        actionFilters.addEventListener("submit", (event) => event.preventDefault());
+
         function renderActionRows(sheet) {
             const allRows = importedSheets?.[sheet] ?? [];
             const isInvestment = sheet === "investments";
-            let rows = allRows;
+            const layout = actionLayouts[sheet];
+            let rows = layout ? filterActionRows(allRows, layout, {
+                search: search.value, group: group.value
+            }) : allRows;
             let costRange = [];
             if (isInvestment) {
                 const costs = allRows.map((row) => row[2].number).filter(Number.isFinite);
@@ -325,16 +451,17 @@
             const fragment = document.createDocumentFragment();
             for (const values of rows) {
                 const row = document.createElement("tr");
-                values.forEach((value, index) => {
+                values.slice(0, layout?.visibleColumns).forEach((value, index) => {
                     const cell = document.createElement("td");
                     if (isInvestment) addInvestmentValue(cell, value, index, values, costRange);
-                    else cell.textContent = value.text;
+                    else addActionValue(cell, value, index, layout);
                     row.appendChild(cell);
                 });
                 fragment.appendChild(row);
             }
             actionRows.replaceChildren(fragment);
-            emptyState.textContent = importedSheets ? "Bu sekmede veri satırı yok." : "Henüz veri yüklenmedi.";
+            emptyState.textContent = allRows.length && layout ? "Filtrelere uyan aksiyon bulunamadı."
+                : importedSheets ? "Bu sekmede veri satırı yok." : "Henüz veri yüklenmedi.";
             emptyState.hidden = rows.length > 0;
         }
 
@@ -371,10 +498,11 @@
         function showSheet() {
             const tab = tabs.find((link) => link.hash === location.hash) || tabs[0];
             const sheet = tab.hash.slice(1);
-            headerRow.replaceChildren(...sheets[sheet].map((label, index) => {
+            headerRow.replaceChildren(...sheets[sheet].slice(0, actionLayouts[sheet]?.visibleColumns).map((label, index) => {
                 const header = document.createElement("th");
                 header.scope = "col";
                 header.textContent = label;
+                if (actionLayouts[sheet]?.description.has(index)) header.classList.add("description-column");
                 if (sheet === "investments" && (index === 2 || index === 5)) {
                     const active = investmentSort.column === index;
                     const ascending = investmentSort.direction === 1;
@@ -397,6 +525,7 @@
             table.className = sheet === "investments" ? "investments" : "actions";
             table.setAttribute("aria-label", tab.textContent);
             region.setAttribute("aria-label", tab.textContent + " tablosu");
+            updateActionFilters(sheet);
             renderActionRows(sheet);
             region.scrollLeft = 0;
             tabs.forEach((link) => {
