@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Action Center | Process Excellent Hub</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f1f4f8; color: #172a42; font: 15px system-ui, sans-serif; }
+        main { max-width: 1580px; margin: auto; padding: clamp(16px, 4vw, 56px); }
+        a { color: #244d76; }
+        h1 { margin: 14px 0 20px; font-size: 32px; }
+        nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        nav a { padding: 10px 16px; border-radius: 8px; background: #e4ebf4; color: inherit; text-decoration: none; }
+        nav a[aria-current="true"] { background: #244d76; color: white; }
+        .sheet { max-height: 68vh; max-height: 68dvh; overflow: auto; border: 1px solid #d1dcea; border-radius: 12px; background: white; }
+        :focus-visible { outline: 2px solid #244d76; outline-offset: 2px; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        th, td { padding: 13px; text-align: center; vertical-align: middle; border-right: 1px solid #dce4ef; }
+        th { min-width: 115px; background: #e7eef8; font-size: 13px; border-bottom: 1px solid #dce4ef; }
+        .investments th:nth-child(2) { min-width: 230px; }
+        .actions th:first-child, .actions td:first-child:not([colspan]) {
+            position: sticky; left: 0; z-index: 1; min-width: 230px; box-shadow: 2px 0 4px #172a4226;
+        }
+        .actions td:first-child:not([colspan]) { background: white; }
+        thead th { position: sticky; top: 0; z-index: 2; }
+        .actions thead th:first-child { z-index: 3; }
+        .empty-state { margin: 0; padding: 20px 16px; color: #516580; }
+        .import-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .import-bar button { background: #244d76; color: white; border: 0; border-radius: 8px; font: inherit; cursor: pointer; padding: 10px 16px; }
+        .import-bar button:disabled { opacity: .65; cursor: wait; }
+        .import-bar span { color: #516580; overflow-wrap: anywhere; }
+        td { max-width: 290px; border-bottom: 1px solid #dce4ef; white-space: pre-line; overflow-wrap: anywhere; }
+        tbody tr:nth-child(even) td { background: #f7f9fc; }
+        .action-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .action-header .import-bar { justify-items: end; display: grid; margin: 0; text-align: right; }
+        .plain-button { padding: 7px 10px; border: 1px solid #cbd8e8; border-radius: 6px; background: white; color: #244d76; cursor: pointer; }
+        .value-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+        .priority-high { color: #971c25; background: #fbe1e3; }
+        .priority-medium { color: #804b00; background: #fff0cd; }
+        .priority-low { color: #17623c; background: #dff3e7; }
+        .formula-value { font: inherit; color: #244d76; background: none; border: 0; text-decoration: underline dotted; cursor: pointer; }
+        #formulaDialog { width: min(560px, calc(100% - 32px)); border: 0; border-radius: 12px; padding: 22px; color: #172a42; }
+        #formulaDialog::backdrop { background: #172a4266; }
+        #formulaDialog h2 { margin-top: 0; }
+        #formulaText { white-space: pre-wrap; overflow-wrap: anywhere; background: #f1f4f8; padding: 12px; border-radius: 6px; }
+        .sort-button { padding: 2px 4px; border: 0; background: transparent; color: #244d76; font: inherit; cursor: pointer; }
+    </style>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <main>
+        <header class="action-header">
+            <div>
+            <a href="../index.html">← Ana Sayfaya Dön</a>
+        <h1>Action Center</h1>
+            </div>
+            <div class="import-bar">
+            <button type="button" id="readActionFile">Excel’i Oku</button>
+            <input id="actionFile" type="file" accept=".xlsx" hidden>
+            <span id="actionFileStatus" role="status"></span>
+        </div>
+        </header>
+        <nav aria-label="Action Center sekmeleri">
+            <a href="#investments">Top 10 Özet Yatırım</a>
+            <a href="#intermediate">Yarı Mamul Aksiyon</a>
+            <a href="#grinding">Öğütme Aksiyon</a>
+        </nav>
+        <div class="sheet" role="region" tabindex="0">
+            <table>
+                <thead><tr id="actionColumns"></tr></thead>
+                <tbody id="actionRows"></tbody>
+            </table>
+        </div>
+        <p class="empty-state" id="actionEmptyState">Henüz veri yüklenmedi.</p>
+    </main>
+    <dialog id="formulaDialog" aria-labelledby="formulaTitle">
+        <h2 id="formulaTitle">Excel Formülü</h2>
+        <p id="formulaContext"></p>
+        <pre id="formulaText"></pre>
+        <form method="dialog"><button class="plain-button" autofocus>Kapat</button></form>
+    </dialog>
+    <script>
+        const sheets = {
+          "investments": [
+            "Öncelik",
+            "Yatırım Kalemi",
+            "Yatırım bedeli  USD",
+            "Tahmini Getiri  kWh/ton · kcal/kgck",
+            "Tahmini Getiri  tonCO₂/yıl",
+            "Payback  yıl",
+            "Termin zamanlaması",
+            "Tamamlanma durumu  %",
+            "Capex / Plant Spec. Action"
+          ],
+          "intermediate": [
+            "Problem tanımı / tespit",
+            "Ünite Grubu",
+            "Kök Neden Tespiti",
+            "Proses etkisi",
+            "Önem derecesi",
+            "Kazanç SHC kcal/kgck",
+            "Kazanç kWh/t ck",
+            "Aksiyon Planı",
+            "Tamamlanma Durumu",
+            "Tamamlanma %",
+            "2024 Verileri",
+            "2025 Verileri",
+            "2026 Güncel Durum",
+            "Capex / Plant Spec. Action",
+            "Sorumlu Birim",
+            "Yetkinlik eksikliği [%]",
+            "Yönetsel unsurlar [%]",
+            "Dizayn hatası [%]",
+            "Risk alma [%]",
+            "Diğer faktörler [%]",
+            "Total",
+            "Risk Score"
+          ],
+          "grinding": [
+            "Problem tanımı / tespit",
+            "Ünite Grubu",
+            "Kök Neden Tespiti",
+            "Proses etkisi",
+            "Önem derecesi",
+            "Kayıp kWh/t ck",
+            "Kayıp kapasite %",
+            "Aksiyon (fabrika)",
+            "Aksiyon Capex",
+            "Tamamlanma Durumu",
+            "Tamamlanma durumu %",
+            "SORUMLU",
+            "Capex / Plant Spec. Action",
+            "Yetkinlik eksikliği [%]",
+            "Yönetsel unsurlar [%]",
+            "Dizayn hatası [%]",
+            "Risk alma [%]",
+            "Diğer faktörler [%]",
+            "Total",
+            "RCA",
+            "Risk Score"
+          ]
+        };
+        const tabs = [...document.querySelectorAll("nav a")];
+        const region = document.querySelector(".sheet");
+        const table = region.querySelector("table");
+        const headerRow = document.getElementById("actionColumns");
+
+
+        const sources = {
+            investments: {
+                name: "Top 10 Özet Yatırım", headerRow: 4, headerColumn: "D", header: "yatırım kalemi",
+                rowColumn: "D", columns: "C D F G H I K L M"
+            },
+            intermediate: {
+                name: "Yarı mamul aksiyon", headerRow: 2, headerColumn: "D", header: "problem tanımı",
+                rowColumn: "C", columns: "D B E F G H I J K L M N O P Q V W X Y Z AA AB"
+            },
+            grinding: {
+                name: "Öğütme Aksiyon", headerRow: 2, headerColumn: "D", header: "problem tanımı",
+                rowColumn: "C", columns: "D B E F G H I J K L M N O P Q R S T U V W"
+            }
+        };
+        let importedSheets = null;
+
+        const actionCenterWorkbookKey = "processExcellentHub.actionCenter.workbook.v1";
+
+        function saveActionWorkbook(fileName, data) {
+            try {
+                localStorage.setItem(actionCenterWorkbookKey, JSON.stringify({ fileName, data }));
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        function restoreActionWorkbook() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(actionCenterWorkbookKey));
+                if (!saved || typeof saved.fileName !== "string") return null;
+
+                const valid = Object.entries(sheets).every(([sheet, columns]) => {
+                    const rows = saved.data?.[sheet];
+                    return Array.isArray(rows) && rows.every((row) =>
+                        Array.isArray(row) && row.length === columns.length &&
+                        row.every((cell) => typeof cell?.text === "string")
+                    );
+                });
+                return valid ? saved : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function normalized(value) {
+            return String(value ?? "").trim().toLocaleLowerCase("tr-TR");
+        }
+
+        function readActionRows(workbook, source) {
+            const name = workbook.SheetNames.find((sheet) => normalized(sheet) === normalized(source.name));
+            const worksheet = workbook.Sheets[name];
+            if (!worksheet?.["!ref"] ||
+                !normalized(worksheet[source.headerColumn + source.headerRow]?.v).startsWith(source.header)) {
+                throw new Error(source.name + " sekmesi veya beklenen sütun başlığı bulunamadı.");
+            }
+
+            const range = XLSX.utils.decode_range(worksheet["!ref"]);
+            const columnIndexes = source.columns.split(" ").map((column) => XLSX.utils.decode_col(column));
+            const mergedValues = new Map();
+            for (const merge of worksheet["!merges"] ?? []) {
+                const anchor = worksheet[XLSX.utils.encode_cell(merge.s)];
+                if (!anchor || merge.s.c !== merge.e.c || !columnIndexes.includes(merge.s.c)) continue;
+                for (let row = Math.max(merge.s.r + 1, source.headerRow); row <= merge.e.r; row++) {
+                    mergedValues.set(XLSX.utils.encode_cell({ r: row, c: merge.s.c }), anchor);
+                }
+            }
+
+            const rows = [];
+            for (let row = source.headerRow; row <= range.e.r; row++) {
+                const rowNumber = row + 1;
+                const rowLabel = worksheet[source.rowColumn + rowNumber]?.v;
+                if (worksheet["!rows"]?.[row]?.hidden || !normalized(rowLabel)) continue;
+                if (source.rowColumn === "C" &&
+                    normalized(worksheet["D" + rowNumber]?.v).startsWith(source.header)) continue;
+
+                rows.push(columnIndexes.map((column) => {
+                    const address = XLSX.utils.encode_cell({ r: row, c: column });
+                    const cell = worksheet[address] ?? mergedValues.get(address);
+                    if (column === 1 && source.rowColumn === "C" && !normalized(cell?.v)) {
+                        return { text: String(rowLabel).trim() };
+                    }
+                    return {
+                        text: cell?.t === "e" ? "" : String(cell?.w ?? cell?.v ?? "").trim(),
+                        number: cell?.t === "n" ? cell.v : null,
+                        formula: cell?.f
+                    };
+                }));
+            }
+            return rows;
+        }
+
+        const actionRows = document.getElementById("actionRows");
+        const importStatus = document.getElementById("actionFileStatus");
+        const emptyState = document.getElementById("actionEmptyState");
+        const fileInput = document.getElementById("actionFile");
+        const readButton = document.getElementById("readActionFile");
+
+
+        const formulaDialog = document.getElementById("formulaDialog");
+        const formulaColumns = new Set([3, 4, 5]);
+
+        const investmentSort = { column: null, direction: 1 };
+
+        function compareInvestmentRows(left, right, column, direction) {
+            const a = left[column].number;
+            const b = right[column].number;
+            if (!Number.isFinite(a)) return Number.isFinite(b) ? 1 : 0;
+            if (!Number.isFinite(b)) return -1;
+            return direction * (a - b);
+        }
+
+        function investmentColor(index, value, costRange) {
+            if (index === 0) {
+                return { high: "priority-high", medium: "priority-medium", low: "priority-low",
+                    yüksek: "priority-high", orta: "priority-medium", düşük: "priority-low" }[normalized(value.text)];
+            }
+            if (index === 7 && Number.isFinite(value.number)) {
+                if (value.number <= 0) return "priority-high";
+                return value.number >= 1 ? "priority-low" : "priority-medium";
+            }
+            if (index === 2 && Number.isFinite(value.number)) {
+                const [min, max] = costRange;
+                if (min === max) return "priority-medium";
+                const ratio = (value.number - min) / (max - min);
+                if (ratio < 1 / 3) return "priority-low";
+                return ratio < 2 / 3 ? "priority-medium" : "priority-high";
+            }
+        }
+
+        function addInvestmentValue(cell, value, index, values, costRange) {
+            if (formulaColumns.has(index) && (value.text || value.formula)) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "formula-value";
+                button.textContent = value.text || "Formülü gör";
+                button.title = "Excel formülünü göster";
+                button.addEventListener("click", () => {
+                    document.getElementById("formulaContext").textContent =
+                        values[1].text + " · " + sheets.investments[index];
+                    document.getElementById("formulaText").textContent = value.formula
+                        ? "=" + value.formula
+                        : "Bu Excel hücresinde formül yok. Değer doğrudan girilmiş.";
+                    formulaDialog.showModal();
+                });
+                cell.appendChild(button);
+                return;
+            }
+
+            const color = investmentColor(index, value, costRange);
+            if (color && value.text) {
+                const badge = document.createElement("span");
+                badge.className = "value-badge " + color;
+                badge.textContent = value.text;
+                cell.appendChild(badge);
+            } else {
+                cell.textContent = value.text;
+            }
+        }
+
+        function renderActionRows(sheet) {
+            const allRows = importedSheets?.[sheet] ?? [];
+            const isInvestment = sheet === "investments";
+            let rows = allRows;
+            let costRange = [];
+            if (isInvestment) {
+                const costs = allRows.map((row) => row[2].number).filter(Number.isFinite);
+                costRange = [Math.min(...costs), Math.max(...costs)];
+                const { column, direction } = investmentSort;
+                if (column !== null) {
+                    rows = [...allRows].sort((a, b) => compareInvestmentRows(a, b, column, direction));
+                }
+            }
+            const fragment = document.createDocumentFragment();
+            for (const values of rows) {
+                const row = document.createElement("tr");
+                values.forEach((value, index) => {
+                    const cell = document.createElement("td");
+                    if (isInvestment) addInvestmentValue(cell, value, index, values, costRange);
+                    else cell.textContent = value.text;
+                    row.appendChild(cell);
+                });
+                fragment.appendChild(row);
+            }
+            actionRows.replaceChildren(fragment);
+            emptyState.textContent = importedSheets ? "Bu sekmede veri satırı yok." : "Henüz veri yüklenmedi.";
+            emptyState.hidden = rows.length > 0;
+        }
+
+
+
+        readButton.addEventListener("click", () => fileInput.click());
+        fileInput.addEventListener("change", async () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            readButton.disabled = true;
+            importStatus.textContent = "Excel okunuyor…";
+            try {
+                if (typeof XLSX === "undefined") {
+                    throw new Error("Excel okuyucu yüklenemedi. Bağlantını kontrol edip sayfayı yenile.");
+                }
+                const workbook = XLSX.read(await file.arrayBuffer(), { cellStyles: true });
+                importedSheets = Object.fromEntries(Object.entries(sources).map(([sheet, source]) => [
+                    sheet, readActionRows(workbook, source)
+                ]));
+                showSheet();
+                const saved = saveActionWorkbook(file.name, importedSheets);
+                importStatus.textContent = saved
+                    ? file.name + " yüklendi."
+                    : file.name + " açıldı. Tarayıcı verileri saklayamadı; sayfayı yeniden açınca dosyayı tekrar seçmen gerekir.";
+            } catch (error) {
+                importStatus.textContent = "Excel okunamadı. " + error.message;
+            } finally {
+                fileInput.value = "";
+                readButton.disabled = false;
+            }
+        });
+
+        function showSheet() {
+            const tab = tabs.find((link) => link.hash === location.hash) || tabs[0];
+            const sheet = tab.hash.slice(1);
+            headerRow.replaceChildren(...sheets[sheet].map((label, index) => {
+                const header = document.createElement("th");
+                header.scope = "col";
+                header.textContent = label;
+                if (sheet === "investments" && (index === 2 || index === 5)) {
+                    const active = investmentSort.column === index;
+                    const ascending = investmentSort.direction === 1;
+                    header.setAttribute("aria-sort", active ? (ascending ? "ascending" : "descending") : "none");
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "sort-button";
+                    button.textContent = active ? (ascending ? "↑" : "↓") : "↕";
+                    button.setAttribute("aria-label", label + (active && ascending ? " azalan sırala" : " artan sırala"));
+                    button.addEventListener("click", () => {
+                        investmentSort.direction = active ? -investmentSort.direction : 1;
+                        investmentSort.column = index;
+                        showSheet();
+                        headerRow.children[index].querySelector("button").focus();
+                    });
+                    header.append(" ", button);
+                }
+                return header;
+            }));
+            table.className = sheet === "investments" ? "investments" : "actions";
+            table.setAttribute("aria-label", tab.textContent);
+            region.setAttribute("aria-label", tab.textContent + " tablosu");
+            renderActionRows(sheet);
+            region.scrollLeft = 0;
+            tabs.forEach((link) => {
+                if (link === tab) link.setAttribute("aria-current", "true");
+                else link.removeAttribute("aria-current");
+            });
+        }
+
+        const savedWorkbook = restoreActionWorkbook();
+        if (savedWorkbook) {
+            importedSheets = savedWorkbook.data;
+            importStatus.textContent = savedWorkbook.fileName + " yüklendi.";
+        }
+        window.addEventListener("hashchange", showSheet);
+        showSheet();
+    </script>
+</body>
+</html>
