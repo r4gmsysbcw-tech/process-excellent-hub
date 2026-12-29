@@ -55,6 +55,10 @@
         }
         .actions .description-column { min-width: 220px; }
         .actions td { padding: 9px 12px; font-size: 14px; line-height: 1.35; }
+        .actions .unit-subtotal > * {
+            background: #e7eef8; border-top: 1px solid #b7cbe3; font-weight: 700;
+        }
+        .actions .unit-subtotal th:first-child { z-index: 1; }
         .description-toggle {
             padding: 0; border: 0; font: inherit; text-align: center; color: #244d76;
             background: none; white-space: pre-line; overflow-wrap: anywhere;
@@ -339,8 +343,8 @@
 
 
         const actionLayouts = {
-            intermediate: { progress: 9, visibleColumns: 15, groupByMainUnit: true, description: new Set([0, 2, 3, 7, 8]) },
-            grinding: { progress: 10, visibleColumns: 12, groupByMainUnit: true, description: new Set([0, 2, 3, 7, 8, 9]) }
+            intermediate: { progress: 9, visibleColumns: 15, subtotalUnits: ["kcal/kgck", "kWh/t ck"], groupByMainUnit: true, description: new Set([0, 2, 3, 7, 8]) },
+            grinding: { progress: 10, visibleColumns: 12, subtotalUnits: ["kWh/t ck", "%"], groupByMainUnit: true, description: new Set([0, 2, 3, 7, 8, 9]) }
         };
         const actionFilters = document.getElementById("actionFilters");
         const { search, group } = actionFilters.elements;
@@ -432,6 +436,59 @@
         actionFilters.addEventListener("input", () => renderActionRows(filteredSheet));
         actionFilters.addEventListener("submit", (event) => event.preventDefault());
 
+
+        const subtotalNumber = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
+        const subtotalPercent = new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 2 });
+
+        function groupVisibleActions(rows, layout) {
+            const groups = new Map();
+            for (const row of rows) {
+                const label = actionGroupLabel(row, layout) || "Ünite belirtilmemiş";
+                const key = normalized(label);
+                if (!groups.has(key)) groups.set(key, { label, rows: [] });
+                groups.get(key).rows.push(row);
+            }
+            return groups.values();
+        }
+
+        function subtotalValue(rows, column, unit) {
+            let total = 0;
+            let hasValue = false;
+            for (const row of rows) {
+                const value = row[column].number;
+                if (Number.isFinite(value)) {
+                    total += value;
+                    hasValue = true;
+                }
+            }
+            if (!hasValue) return "—";
+            return unit === "%" ? subtotalPercent.format(total) : subtotalNumber.format(total) + " " + unit;
+        }
+
+        function addUnitSubtotal(fragment, unitGroup, layout) {
+            const row = document.createElement("tr");
+            row.className = "unit-subtotal";
+            const label = document.createElement("th");
+            label.scope = "row";
+            label.textContent = unitGroup.label + " · Alt toplam";
+            row.appendChild(label);
+
+            const spacer = document.createElement("td");
+            spacer.colSpan = 4;
+            row.appendChild(spacer);
+
+            layout.subtotalUnits.forEach((unit, index) => {
+                const cell = document.createElement("td");
+                cell.textContent = subtotalValue(unitGroup.rows, index + 5, unit);
+                row.appendChild(cell);
+            });
+
+            const tail = document.createElement("td");
+            tail.colSpan = layout.visibleColumns - 7;
+            row.appendChild(tail);
+            fragment.appendChild(row);
+        }
+
         function renderActionRows(sheet) {
             const allRows = importedSheets?.[sheet] ?? [];
             const isInvestment = sheet === "investments";
@@ -449,7 +506,7 @@
                 }
             }
             const fragment = document.createDocumentFragment();
-            for (const values of rows) {
+            function addRow(values) {
                 const row = document.createElement("tr");
                 values.slice(0, layout?.visibleColumns).forEach((value, index) => {
                     const cell = document.createElement("td");
@@ -458,6 +515,14 @@
                     row.appendChild(cell);
                 });
                 fragment.appendChild(row);
+            }
+            if (layout) {
+                for (const unitGroup of groupVisibleActions(rows, layout)) {
+                    unitGroup.rows.forEach(addRow);
+                    addUnitSubtotal(fragment, unitGroup, layout);
+                }
+            } else {
+                rows.forEach(addRow);
             }
             actionRows.replaceChildren(fragment);
             emptyState.textContent = allRows.length && layout ? "Filtrelere uyan aksiyon bulunamadı."
